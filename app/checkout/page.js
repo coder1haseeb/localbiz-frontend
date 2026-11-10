@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { cartStoreId } from '../../lib/cartStores';
 import PaymentProofPanel from '../../components/PaymentProofPanel.js';
 
 const PAYMENT_METHODS = [
@@ -62,7 +63,12 @@ export default function CheckoutPage() {
       ]);
       if (!cartRes.ok || !cartData.success) throw new Error(cartData.message || 'Could not load your cart.');
       if (!profileRes.ok || !profileData.success) throw new Error(profileData.message || 'Could not load your profile.');
-      setCart(cartData.data);
+      const items = cartData.data.items || [];
+      const storeIds = [...new Set(items.map(item => cartStoreId(item.product)).filter(Boolean))];
+      const selected = new URLSearchParams(window.location.search).get('store') || sessionStorage.getItem('localbiz:checkoutStore') || (storeIds.length === 1 ? storeIds[0] : '');
+      if (!selected || !storeIds.includes(selected)) { router.replace('/cart'); return; }
+      const selectedItems = items.filter(item => cartStoreId(item.product) === selected);
+      setCart({ ...cartData.data, items: selectedItems, businessId: selected });
       if (profileData.success) {
         setContact({ fullName: profileData.data.fullName || '', email: profileData.data.email || '', phone: profileData.data.phone || '' });
         const addrs = profileData.data.addresses || [];
@@ -167,7 +173,7 @@ export default function CheckoutPage() {
       const res = await fetch(`/api/v1/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ deliveryAddress, paymentMethod, contact }),
+        body: JSON.stringify({ deliveryAddress, paymentMethod, contact, businessId: cart.businessId }),
       });
       const data = await readApiResponse(res);
 

@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import CartStoreGroup from './CartStoreGroup';
+import { groupCartItems } from '../lib/cartStores';
 import { readGuestCart, writeGuestCart } from '../lib/guestCart';
 
 export default function GuestCart() {
+  const [selectedStore, setSelectedStore] = useState('');
   const [items, setItems] = useState([]);
   const [products, setProducts] = useState({});
 
@@ -24,9 +27,10 @@ export default function GuestCart() {
     setItems(next);
     writeGuestCart(next);
   };
-  const subtotal = items.reduce((sum, item) => sum + (products[item.productId]?.price || 0) * item.quantity, 0);
-  const mixedStores = new Set(items.map(item => products[item.productId]?.business?._id || products[item.productId]?.business).filter(Boolean).map(String)).size > 1;
-  const canCheckout = !mixedStores && items.length > 0 && items.every(item => products[item.productId]?.business && products[item.productId].stockQty >= item.quantity);
+  const groups = groupCartItems(items, item => products[item.productId]);
+  const selectedGroup = groups.find(group => group.id === selectedStore) || (groups.length === 1 && groups[0].id ? groups[0] : null);
+  const subtotal = selectedGroup?.total || 0;
+  const canCheckout = Boolean(selectedGroup?.id && selectedGroup.items.every(item => products[item.productId]?.business && products[item.productId].stockQty >= item.quantity));
 
   return <div className="flex min-h-screen bg-[#f7f5ef]">
     <aside className="h-screen w-72 fixed left-0 top-0 bg-[#efeee7] flex flex-col p-4 space-y-2 text-[13px] font-medium z-40">
@@ -40,7 +44,7 @@ export default function GuestCart() {
     <main className="ml-72 flex-1 p-8 space-y-8"><header className="mb-6"><h1 className="text-4xl font-bold text-[#253027]">My Cart</h1><p className="text-slate-500 text-sm mt-1">Review your selections from local stores.</p></header>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"><div className="lg:col-span-8 space-y-4">
         {items.length === 0 ? <div className="bg-white p-12 rounded-2xl text-center"><span className="material-symbols-outlined text-6xl text-slate-300 block mb-4">shopping_cart</span><h2 className="font-bold text-xl mb-2">Your basket is empty</h2><p className="text-slate-500 mb-6">Browse products and add them to your cart.</p><Link href="/browse" className="px-6 py-3 bg-[#31543d] text-white font-bold rounded-xl inline-block">Browse Products</Link></div>
-          : items.map(item => {
+          : groups.map(group => <CartStoreGroup key={group.id} {...group} selected={selectedGroup?.id === group.id} onSelect={() => setSelectedStore(group.id)}>{group.items.map(item => {
             const product = products[item.productId];
             const stock = Number(product?.stockQty || 0);
             return <div key={item.productId} className="bg-white p-5 rounded-2xl flex flex-col sm:flex-row items-center gap-6 shadow-sm">
@@ -51,8 +55,8 @@ export default function GuestCart() {
                 {product && stock < item.quantity && <p className="text-sm text-red-600 mt-3">Only {stock} in stock. Reduce the quantity to check out.</p>}
               </div>
             </div>;
-          })}
-      </div><div className="lg:col-span-4 sticky top-8"><div className="bg-white p-8 rounded-3xl border border-white/50 shadow-md"><h2 className="font-bold text-2xl mb-8">Order Summary</h2>{mixedStores && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">Checkout supports one store at a time. Remove items from other stores to continue.</p>}<div className="flex justify-between text-slate-500 mb-4"><span>Subtotal</span><strong className="text-[#253027]">Rs. {subtotal.toLocaleString()}</strong></div><p className="text-xs text-slate-500 pb-4">No delivery or tax charge is added by the current checkout.</p><div className="pt-6 border-t border-[#d8ddd2] flex justify-between items-end mb-8"><span className="font-bold">Grand Total</span><strong className="text-3xl text-[#31543d]">Rs. {subtotal.toLocaleString()}</strong></div><Link href={canCheckout ? '/checkout' : '#'} aria-disabled={!canCheckout} className={`w-full py-4 bg-[#31543d] text-white font-bold rounded-2xl flex items-center justify-center gap-2 ${canCheckout ? '' : 'pointer-events-none opacity-50'}`}>Proceed to Checkout <span className="material-symbols-outlined">arrow_forward</span></Link><p className="text-xs text-slate-500 mt-4">Sign in to complete your order. Your cart will be added to your account.</p></div></div></div>
+          })}</CartStoreGroup>)}
+      </div><div className="lg:col-span-4 sticky top-8"><div className="bg-white p-8 rounded-3xl border border-white/50 shadow-md"><h2 className="font-bold text-2xl mb-8">Order Summary</h2><p role="status" className="mb-4 text-sm text-slate-600">{selectedGroup ? `Checking out ${selectedGroup.name}. Other stores stay in your cart.` : 'Select one store above to checkout.'}</p><div className="flex justify-between text-slate-500 mb-4"><span>Subtotal</span><strong className="text-[#253027]">Rs. {subtotal.toLocaleString()}</strong></div><p className="text-xs text-slate-500 pb-4">No delivery or tax charge is added by the current checkout.</p><div className="pt-6 border-t border-[#d8ddd2] flex justify-between items-end mb-8"><span className="font-bold">Grand Total</span><strong className="text-3xl text-[#31543d]">Rs. {subtotal.toLocaleString()}</strong></div><Link href={canCheckout ? `/checkout?store=${selectedGroup.id}` : '#'} onClick={() => { if (canCheckout) sessionStorage.setItem('localbiz:checkoutStore', selectedGroup.id); }} aria-disabled={!canCheckout} className={`w-full py-4 bg-[#31543d] text-white font-bold rounded-2xl flex items-center justify-center gap-2 ${canCheckout ? '' : 'pointer-events-none opacity-50'}`}>Proceed to Checkout <span className="material-symbols-outlined">arrow_forward</span></Link><p className="text-xs text-slate-500 mt-4">Sign in to complete your order. Your cart will be added to your account.</p></div></div></div>
     </main>
   </div>;
 }

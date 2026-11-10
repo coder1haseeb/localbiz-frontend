@@ -4,12 +4,15 @@ import { clearSession } from '../../lib/session.js';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import CartStoreGroup from '../../components/CartStoreGroup';
+import { groupCartItems } from '../../lib/cartStores';
 import GuestCart from '../../components/GuestCart';
 import { getSession } from '../../lib/session';
 import { mergeGuestCart, readGuestCart } from '../../lib/guestCart';
 
 export default function CartPage() {
   const router = useRouter();
+  const [selectedStore, setSelectedStore] = useState('');
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(null); // itemId being updated
@@ -88,13 +91,10 @@ export default function CartPage() {
     }
   };
 
-  const subtotal = cart?.items?.reduce((sum, item) => {
-    const price = item.product?.price || 0;
-    return sum + price * item.quantity;
-  }, 0) || 0;
-  const storeIds = new Set((cart?.items || []).map(item => item.product?.business?._id || item.product?.business).filter(Boolean).map(String));
-  const mixedStores = storeIds.size > 1;
-  const canCheckout = cart?.items?.length > 0 && !mixedStores && cart.items.every(item => item.product?.business && item.product.stockQty >= item.quantity);
+  const groups = groupCartItems(cart?.items || []);
+  const selectedGroup = groups.find(group => group.id === selectedStore) || (groups.length === 1 && groups[0].id ? groups[0] : null);
+  const subtotal = selectedGroup?.total || 0;
+  const canCheckout = Boolean(selectedGroup?.id && selectedGroup.items.every(item => item.product?.business && item.product.stockQty >= item.quantity));
   // The order API charges product totals only; keep this estimate identical.
   const grandTotal = subtotal;
 
@@ -186,7 +186,7 @@ export default function CartPage() {
             <p className="text-slate-500 text-sm mt-1">Review your selections from Pakistani artisans and local creators.</p>
           </header>
           {unmergedItems.length > 0 && <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-            {unmergedItems.length} saved {unmergedItems.length === 1 ? 'product could' : 'products could'} not be added to your account cart. Your cart supports one store at a time; complete your current order or remove its items before adding products from another store. Also check product availability.
+            {unmergedItems.length} saved {unmergedItems.length === 1 ? 'product could' : 'products could'} not be added to your account cart. Check product availability and try again.
             <button type="button" onClick={retryGuestCart} className="ml-3 font-bold underline">Retry</button>
           </div>}
 
@@ -204,7 +204,8 @@ export default function CartPage() {
                   </Link>
                 </div>
               ) : (
-                cart.items.map(item => (
+                groups.map(group => <CartStoreGroup key={group.id} {...group} selected={selectedGroup?.id === group.id} onSelect={() => setSelectedStore(group.id)}>
+                {group.items.map(item => (
                   <div key={item._id} className="bg-surface-container-lowest p-5 rounded-2xl flex flex-col sm:flex-row items-center gap-6 shadow-[0_4px_24px_rgba(70,72,212,0.03)] group hover:shadow-[0_8px_30px_rgba(70,72,212,0.08)] transition-all">
                     <div className="w-24 h-24 rounded-xl overflow-hidden bg-surface-container shrink-0">
                       {item.product?.images?.[0] ? (
@@ -250,7 +251,8 @@ export default function CartPage() {
                       </div>
                     </div>
                   </div>
-                ))
+                ))}
+                </CartStoreGroup>)
               )}
             </div>
 
@@ -275,10 +277,11 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {mixedStores && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">Checkout supports one store at a time. Remove items from other stores to continue.</p>}
+                <p role="status" className="mb-4 text-sm text-slate-600">{selectedGroup ? `Checking out ${selectedGroup.name}. Other stores stay in your cart.` : 'Select one store above to checkout.'}</p>
                 {/* CTA Button */}
                 <Link
-                  href={canCheckout ? "/checkout" : "#"}
+                  href={canCheckout ? `/checkout?store=${selectedGroup.id}` : "#"}
+                  onClick={() => { if (canCheckout) sessionStorage.setItem('localbiz:checkoutStore', selectedGroup.id); }}
                   aria-disabled={!canCheckout}
                   className={`w-full py-4 bg-gradient-to-br from-[#31543d] to-[#a96b4e] text-white font-bold rounded-2xl shadow-[0_8px_20px_rgba(70,72,212,0.3)] hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 group mb-6 ${!canCheckout ? 'pointer-events-none opacity-50' : ''}`}
                 >
