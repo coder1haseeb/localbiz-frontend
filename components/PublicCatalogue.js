@@ -18,6 +18,16 @@ export default function PublicCatalogue({ full = false }) {
   const [hasMore, setHasMore] = useState(false);
 
   useEffect(() => {
+    const session = getSession();
+    if (!full || search.trim().length < 2 || session?.user?.role !== 'customer') return;
+    fetch('/api/v1/recommendations/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+      body: JSON.stringify({ query: search.trim().slice(0, 160) }),
+    }).catch(() => {});
+  }, [search, full]);
+
+  useEffect(() => {
     if (!full) return;
     if (window.location.search) window.history.replaceState(window.history.state, '', '/browse');
     const pending = sessionStorage.getItem('localbiz:pendingSearch')?.trim() || '';

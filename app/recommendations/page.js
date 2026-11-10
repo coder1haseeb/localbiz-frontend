@@ -72,7 +72,7 @@ export default function RecommendationsPage() {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a14f32] mb-2">For you</p>
           <h1 className="text-3xl md:text-4xl font-bold">Recommended products</h1>
-          <p className="mt-2 text-sm text-slate-600">Discover products from verified local stores, ordered for your interests.</p>
+          <p className="mt-2 text-sm text-slate-600">Products you browsed and related choices based on your searches and interests.</p>
         </div>
         <button type="button" onClick={loadRecommendations} disabled={loading} className="rounded-lg border border-[#31543d] px-4 py-2.5 text-sm font-semibold text-[#31543d] hover:bg-[#e7eee5] disabled:opacity-50">
           {loading ? 'Loading…' : 'Refresh suggestions'}
@@ -82,7 +82,7 @@ export default function RecommendationsPage() {
       {cartMessage && <p role="status" className="mb-5 rounded-lg border border-[#b9c9b4] bg-white px-4 py-3 text-sm font-medium">{cartMessage}</p>}
       {loading ? <p role="status" className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-600">Finding products for you…</p>
         : error ? <div role="alert" className="rounded-xl border border-red-200 bg-white p-10 text-center"><p className="text-red-700">{error}</p><button type="button" onClick={loadRecommendations} className="mt-4 text-sm font-semibold text-[#31543d] underline">Try again</button></div>
-        : products.length === 0 ? <div className="rounded-xl border border-slate-200 bg-white p-10 text-center"><span className="material-symbols-outlined text-4xl text-[#31543d]">explore</span><h2 className="mt-3 text-xl font-bold">No recommendations yet</h2><p className="mt-2 text-sm text-slate-600">Explore products from verified stores. Your recommendations will appear as products become available.</p><Link href="/browse" className="mt-5 inline-block rounded-lg bg-[#31543d] px-5 py-3 text-sm font-semibold text-white">Search products</Link></div>
+        : products.length === 0 ? <div className="rounded-xl border border-slate-200 bg-white p-10 text-center"><span className="material-symbols-outlined text-4xl text-[#31543d]">explore</span><h2 className="mt-3 text-xl font-bold">No recommendations yet</h2><p className="mt-2 text-sm text-slate-600">Search or browse products to build your recommendations. Matching products will appear here when available.</p><Link href="/browse" className="mt-5 inline-block rounded-lg bg-[#31543d] px-5 py-3 text-sm font-semibold text-white">Search products</Link></div>
         : <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.map(product => <article key={product._id} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-[#31543d]">
             <Link href={`/product/${product._id}`} className="block">

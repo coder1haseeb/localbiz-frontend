@@ -21,6 +21,20 @@ export default function StoreDetailPage() {
   const [isGuest, setIsGuest] = useState(true);
 
   useEffect(() => {
+    const session = getSession();
+    const term = search.trim() || (category !== 'All products' ? category : '');
+    if (session?.user?.role !== 'customer' || term.length < 2) return;
+    const timer = setTimeout(() => {
+      fetch('/api/v1/recommendations/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+        body: JSON.stringify({ query: term.slice(0, 160) }),
+      }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [search, category]);
+
+  useEffect(() => {
     const token = getSession()?.user?.role === 'customer' ? getSession().token : null;
     setIsGuest(!token);
     let active = true;
