@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSession } from '../../lib/session';
@@ -12,18 +12,27 @@ export default function RecommendationsPage() {
   const [error, setError] = useState('');
   const [cartMessage, setCartMessage] = useState('');
   const [addingId, setAddingId] = useState(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState('');
+  const [hasMore, setHasMore] = useState(false);
+  const nextOffset = useRef(0);
+  const requestBusy = useRef(false);
 
-  const loadRecommendations = useCallback(async () => {
+  const loadRecommendations = useCallback(async (append = false) => {
+    if (requestBusy.current) return;
     const session = getSession();
     if (!session || session.user.role !== 'customer') {
       router.replace('/login?next=%2Frecommendations');
       return;
     }
 
-    setLoading(true);
-    setError('');
+    requestBusy.current = true;
+    if (append) setLoadingMore(true);
+    else { setLoading(true); setError(''); }
+    setMoreError('');
     try {
-      const response = await fetch('/api/v1/recommendations?limit=30', {
+      const offset = append ? nextOffset.current : 0;
+      const response = await fetch(`/api/v1/recommendations?limit=${append ? 10 : 30}&offset=${offset}`, {
         headers: { Authorization: `Bearer ${session.token}` },
         cache: 'no-store',
       });
@@ -31,11 +40,17 @@ export default function RecommendationsPage() {
       if (!contentType.includes('application/json')) throw new Error('Recommendations are temporarily unavailable.');
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.message || 'Could not load recommendations.');
-      setProducts(Array.isArray(data.data?.products) ? data.data.products : []);
+      const incoming = Array.isArray(data.data?.products) ? data.data.products : [];
+      setProducts(previous => append ? [...previous, ...incoming.filter(product => !previous.some(existing => existing._id === product._id))] : incoming);
+      nextOffset.current = data.data?.pagination?.nextOffset ?? offset + incoming.length;
+      setHasMore(Boolean(data.data?.pagination?.hasMore));
     } catch (err) {
-      setError(err.message || 'Could not load recommendations.');
+      if (append) setMoreError(err.message || 'Could not load more recommendations.');
+      else setError(err.message || 'Could not load recommendations.');
     } finally {
       setLoading(false);
+      setLoadingMore(false);
+      requestBusy.current = false;
     }
   }, [router]);
 
@@ -74,14 +89,14 @@ export default function RecommendationsPage() {
           <h1 className="text-3xl md:text-4xl font-bold">Recommended products</h1>
           <p className="mt-2 text-sm text-slate-600">Products you browsed and related choices based on your searches and interests.</p>
         </div>
-        <button type="button" onClick={loadRecommendations} disabled={loading} className="rounded-lg border border-[#31543d] px-4 py-2.5 text-sm font-semibold text-[#31543d] hover:bg-[#e7eee5] disabled:opacity-50">
+        <button type="button" onClick={() => loadRecommendations()} disabled={loading || loadingMore} className="rounded-lg border border-[#31543d] px-4 py-2.5 text-sm font-semibold text-[#31543d] hover:bg-[#e7eee5] disabled:opacity-50">
           {loading ? 'Loading…' : 'Refresh suggestions'}
         </button>
       </div>
 
       {cartMessage && <p role="status" className="mb-5 rounded-lg border border-[#b9c9b4] bg-white px-4 py-3 text-sm font-medium">{cartMessage}</p>}
       {loading ? <p role="status" className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-600">Finding products for you…</p>
-        : error ? <div role="alert" className="rounded-xl border border-red-200 bg-white p-10 text-center"><p className="text-red-700">{error}</p><button type="button" onClick={loadRecommendations} className="mt-4 text-sm font-semibold text-[#31543d] underline">Try again</button></div>
+        : error ? <div role="alert" className="rounded-xl border border-red-200 bg-white p-10 text-center"><p className="text-red-700">{error}</p><button type="button" onClick={() => loadRecommendations()} className="mt-4 text-sm font-semibold text-[#31543d] underline">Try again</button></div>
         : products.length === 0 ? <div className="rounded-xl border border-slate-200 bg-white p-10 text-center"><span className="material-symbols-outlined text-4xl text-[#31543d]">explore</span><h2 className="mt-3 text-xl font-bold">No recommendations yet</h2><p className="mt-2 text-sm text-slate-600">Search or browse products to build your recommendations. Matching products will appear here when available.</p><Link href="/browse" className="mt-5 inline-block rounded-lg bg-[#31543d] px-5 py-3 text-sm font-semibold text-white">Search products</Link></div>
         : <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.map(product => <article key={product._id} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-[#31543d]">
@@ -100,6 +115,11 @@ export default function RecommendationsPage() {
             </div>
           </article>)}
         </div>}
+      {!loading && !error && products.length > 0 && <div className="mt-8 space-y-3 text-center">
+        <p role="status" className="text-sm text-slate-600">Showing {products.length} recommendations</p>
+        {moreError && <p role="alert" className="text-sm text-red-700">{moreError}</p>}
+        {hasMore && <button type="button" onClick={() => loadRecommendations(true)} disabled={loadingMore} className="rounded-lg border border-[#31543d] px-6 py-3 text-sm font-semibold text-[#31543d] hover:bg-[#e7eee5] disabled:opacity-50">{loadingMore ? 'Loading…' : moreError ? 'Try loading more' : 'Load more (10)'}</button>}
+      </div>}
     </div>
   </main>;
 }
