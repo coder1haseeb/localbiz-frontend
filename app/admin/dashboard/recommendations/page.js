@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { clearSession } from '../../../../lib/session.js';
+import AdminPersonalizationPanel from '../../../../components/AdminPersonalizationPanel';
 
 const feedbackNames = ['No action', 'Viewed', 'Added to cart', 'Purchased'];
 const scoreText = value => Number.isFinite(value) ? value.toFixed(3) : '—';
@@ -147,7 +148,8 @@ export default function AdminRecommendationPage() {
     </aside>
 
     <main className="ml-72 space-y-7 p-8">
-      <header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-3xl font-bold">Recommendation training</h1><p className="mt-1 text-sm text-slate-600">Inspect feedback, validation, and product rankings used by the model.</p></div><div className="flex gap-2"><button onClick={() => setRefresh(value => value + 1)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold">Refresh</button><button onClick={train} disabled={busy || training?.state === 'running'} className="rounded-lg bg-[#31543f] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{training?.state === 'running' ? 'Training…' : 'Train now'}</button></div></header>
+      <header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-3xl font-bold">Personalized recommendations</h1><p className="mt-1 text-sm text-slate-600">Inspect customer interests, current suggestions, and model training.</p></div><div className="flex gap-2"><button onClick={() => setRefresh(value => value + 1)} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold">Refresh</button><button onClick={train} disabled={busy || training?.state === 'running'} className="rounded-lg bg-[#31543f] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50">{training?.state === 'running' ? 'Training…' : 'Train now'}</button></div></header>
+      <AdminPersonalizationPanel refresh={refresh} />
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
       {loading && !insights ? <p className="rounded-xl bg-white p-6 text-sm text-slate-500">Loading recommendation data…</p> : null}
 
