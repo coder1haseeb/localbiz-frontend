@@ -1,4 +1,5 @@
 'use client';
+import { RatingBadge } from '../../components/StarRating';
 import { useToastMessage } from '../../lib/useToastMessage';
 import { notify } from '../../lib/notify';
 
@@ -116,7 +117,7 @@ export default function RecommendationsPage() {
               </div>
               <div className="px-3 pt-3">
                 <h2 className="line-clamp-2 text-sm font-bold">{product.name}</h2>
-                <p className="mt-1 truncate text-xs text-slate-500">{product.business?.storeName || 'Local store'}</p>
+                <p className="mt-1 truncate text-xs text-slate-500">{product.business?.storeName || 'Local store'}</p><RatingBadge rating={product.rating} count={product.totalReviews} hideEmpty />
               </div>
             </Link>
             <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3 pt-2">

@@ -141,7 +141,8 @@ export default function AdminRecommendationPage() {
         <Link href="/admin/dashboard" className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-600 hover:bg-white"><span className="material-symbols-outlined">domain_verification</span>Store Approvals</Link>
         <Link href="/admin/dashboard/users" className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-600 hover:bg-white"><span className="material-symbols-outlined">group</span>Users</Link>
         <Link href="/admin/dashboard/categories" className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-600 hover:bg-white"><span className="material-symbols-outlined">category</span>Categories</Link>
-        <Link href="/admin/dashboard/reports" className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-600 hover:bg-white"><span className="material-symbols-outlined">insights</span>Reports</Link>
+        <Link href="/admin/dashboard/complaints" className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-600 hover:bg-white"><span className="material-symbols-outlined">report</span><span>Complaints</span></Link>
+            <Link href="/admin/dashboard/reports" className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-600 hover:bg-white"><span className="material-symbols-outlined">insights</span>Reports</Link>
         <div className="flex items-center gap-3 rounded-lg bg-white px-4 py-3 text-red-600 shadow-sm"><span className="material-symbols-outlined">model_training</span>AI Recommendations</div>
         <Link href="/notifications" className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-600 hover:bg-white"><span className="material-symbols-outlined">notifications</span>Notifications</Link>
       </nav>

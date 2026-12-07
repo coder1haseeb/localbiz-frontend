@@ -1,4 +1,5 @@
 'use client';
+import { RatingBadge } from '../../components/StarRating';
 import { clearSession } from '../../lib/session.js';
 
 import { useState, useEffect } from 'react';
@@ -195,7 +196,7 @@ export default function CustomerDashboard() {
             {loadErrors.recommendations ? <p className="rounded-lg border border-amber-200 bg-white p-6 text-sm text-slate-600">Recommendations could not be loaded. Please try again.</p> : recommendations.length === 0 ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Browse or search products to find recommendations for your interests.</p> : <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
               {recommendations.map(product => <Link key={product._id} href={`/product/${product._id}`} className="min-w-0 bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-[#31543d] transition-colors">
                 {product.images?.[0] ? <img src={product.images[0]} alt="" className="w-full h-28 object-cover" /> : <div className="w-full h-28 bg-slate-100 flex items-center justify-center"><span className="material-symbols-outlined text-slate-400">inventory_2</span></div>}
-                <div className="p-3"><h3 className="text-sm font-semibold line-clamp-2">{product.name}</h3><p className="truncate text-xs text-slate-500">{product.business?.storeName}</p><p className="text-sm text-[#31543d] mt-1">Rs. {product.price?.toLocaleString()}</p></div>
+                <div className="p-3"><h3 className="text-sm font-semibold line-clamp-2">{product.name}</h3><p className="truncate text-xs text-slate-500">{product.business?.storeName}</p><RatingBadge rating={product.rating} count={product.totalReviews} hideEmpty /><p className="text-sm text-[#31543d] mt-1">Rs. {product.price?.toLocaleString()}</p></div>
               </Link>)}
             </div>}
           </section>
@@ -246,7 +247,7 @@ export default function CustomerDashboard() {
                     <div className="p-4 space-y-3">
                       <div>
                         <h6 className="font-bold text-[#253027] truncate text-sm">{store.storeName}</h6>
-                        <p className="text-xs text-slate-500 truncate">{store.city || 'Local'}</p>
+                        <p className="text-xs text-slate-500 truncate">{store.city || 'Local'}</p><RatingBadge rating={store.rating} count={store.totalReviews} hideEmpty />
                       </div>
                       {store.description && (
                         <p className="text-xs text-slate-500 line-clamp-2">{store.description}</p>

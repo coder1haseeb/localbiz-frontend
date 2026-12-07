@@ -1,4 +1,5 @@
 'use client';
+import { RatingBadge } from './StarRating';
 import { notify } from '../lib/notify';
 
 import { useEffect, useState } from 'react';
@@ -126,13 +127,13 @@ export default function PublicCatalogue({ full = false }) {
       : loading ? <p>Loading products and stores…</p> : <>
       <h3>Products</h3>
       {products.length ? <div className="catalogue-grid">{products.map(product => <article key={product._id} className="catalogue-card">
-        <Link href={`/product/${product._id}`}><div className="catalogue-image">{product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" /> : <span className="material-symbols-outlined">inventory_2</span>}</div><h4>{product.name}</h4><p>{product.business?.storeName}</p></Link>
+        <Link href={`/product/${product._id}`}><div className="catalogue-image">{product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" /> : <span className="material-symbols-outlined">inventory_2</span>}</div><h4>{product.name}</h4><p>{product.business?.storeName}</p><RatingBadge rating={product.rating} count={product.totalReviews} hideEmpty /></Link>
         <div className="catalogue-card-bottom"><strong>Rs. {Number(product.price).toLocaleString()}</strong><button type="button" onClick={() => addToCart(product)} disabled={product.stockQty < 1}>Add to cart</button></div>
       </article>)}</div> : <p>No matching products found.</p>}
       <h3>Verified stores</h3>
       {stores.length ? <div className="catalogue-grid">{stores.map(store => <Link key={store._id} href={`/store/${store._id}`} className="catalogue-card catalogue-store">
         <div className="catalogue-image">{store.coverImage || store.logo ? <img src={store.coverImage || store.logo} alt="" loading="lazy" /> : <span className="material-symbols-outlined">storefront</span>}</div>
-        <h4>{store.storeName}</h4><p>{store.city || 'Local store'} · Verified</p>
+        <h4>{store.storeName}</h4><p>{store.city || 'Local store'} · Verified</p><RatingBadge rating={store.rating} count={store.totalReviews} hideEmpty />
       </Link>)}</div> : <p>No matching stores found.</p>}
       {hasMore && <button type="button" className="catalogue-more" onClick={() => setPage(value => value + 1)}>Load more</button>}
     </>}

@@ -1,6 +1,7 @@
 'use client';
 import { notify } from '../../../lib/notify';
 import AdminRecordActions from '../../../components/AdminRecordActions';
+import { RatingBadge } from '../../../components/StarRating';
 import { clearSession } from '../../../lib/session.js';
 
 import { useState, useEffect } from 'react';
@@ -13,7 +14,7 @@ export default function AdminDashboard() {
   const [businesses, setBusinesses] = useState({
     pending: [],
     approved: [],
-    rejected: [],
+    rejected: [], lowRating: [],
   });
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -108,6 +109,9 @@ export default function AdminDashboard() {
         results[status] = data.success ? data.data?.businesses || [] : [];
       }
 
+      const lowResponse = await fetch(`/api/v1/admin/businesses?lowRating=true&limit=50`, { headers: { Authorization: `Bearer ${authToken}` } });
+      const lowData = await lowResponse.json();
+      results.lowRating = lowData.success ? lowData.data?.businesses || [] : [];
       setBusinesses(results);
     } catch (err) {
       console.error('Failed to fetch businesses:', err);
@@ -245,7 +249,8 @@ export default function AdminDashboard() {
                 <span className="material-symbols-outlined">category</span>
                 <span>Categories</span>
               </Link>
-              <Link href="/admin/dashboard/reports" className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-semibold text-sm text-slate-500 hover:bg-[#eceef0] transition-all">
+              <Link href="/admin/dashboard/complaints" className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-semibold text-sm text-slate-500 hover:bg-[#eceef0] transition-all"><span className="material-symbols-outlined">report</span><span>Complaints</span></Link>
+            <Link href="/admin/dashboard/reports" className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-semibold text-sm text-slate-500 hover:bg-[#eceef0] transition-all">
                 <span className="material-symbols-outlined">insights</span>
                 <span>Reports</span>
               </Link>
@@ -355,6 +360,21 @@ export default function AdminDashboard() {
                 Rejected ({businesses.rejected.length})
               </span>
             </button>
+            <button
+              onClick={() => setActiveTab('lowRating')}
+              className={`px-6 py-3 font-semibold text-sm transition-all border-b-2 ${
+                activeTab === 'lowRating'
+                  ? 'border-amber-500 text-amber-600'
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-lg">
+                  star
+                </span>
+                Low rating ({businesses.lowRating.length})
+              </span>
+            </button>
           </div>
 
           {/* Content */}
@@ -371,16 +391,16 @@ export default function AdminDashboard() {
                     ? 'inbox'
                     : activeTab === 'approved'
                     ? 'verified_user'
-                    : 'block'}
+                    : activeTab === 'lowRating' ? 'star' : 'block'}
                 </span>
               </div>
               <p className="text-[#253027] font-bold text-lg">
-                No {activeTab} stores
+                {activeTab === 'lowRating' ? 'No low-rated stores' : `No ${activeTab} stores`}
               </p>
               <p className="text-slate-500 text-sm mt-1">
                 {activeTab === 'pending'
                   ? 'All pending applications have been processed'
-                  : `No ${activeTab} stores to display`}
+                  : activeTab === 'lowRating' ? 'No approved store has an average rating below 2' : `No ${activeTab} stores to display`}
               </p>
             </div>
           ) : (
@@ -394,7 +414,7 @@ export default function AdminDashboard() {
                     <div className="flex-1">
                       <h3 className="text-lg font-bold text-[#253027] mb-1">
                         {business.storeName}
-                      </h3>
+                      </h3><p className="mb-2"><RatingBadge rating={business.rating} count={business.totalReviews} className="text-sm" hideEmpty={!!['pending', 'rejected'].includes(activeTab)} /></p>
                       <p className="text-sm text-slate-600 mb-3">
                         {business.description || 'No description provided'}
                       </p>
@@ -452,6 +472,7 @@ export default function AdminDashboard() {
                   )}
 
                   <p className="text-sm font-semibold text-slate-600">{business.isActive ? 'Active' : 'Inactive'}</p>
+                  {activeTab === 'lowRating' && <Link href={`/store/${business._id}#reviews`} className="text-sm font-semibold text-red-600 underline">Read and manage reviews</Link>}
                   <AdminRecordActions record={business} kind="businesses" onSaved={() => Promise.all([fetchBusinesses(token), fetchSummary(token)])} />
                   {/* Actions - Show only for Pending */}
                   {activeTab === 'pending' && (

@@ -1,4 +1,5 @@
 'use client';
+import { RatingBadge } from '../../components/StarRating';
 import { notify } from '../../lib/notify';
 import { clearSession } from '../../lib/session.js';
 
@@ -197,7 +198,7 @@ export default function DashboardPage() {
                   </div>
                 )}
                 <div>
-                  <h3 className="text-xl font-bold text-[#253027]">{business?.storeName}</h3>
+                  <h3 className="text-xl font-bold text-[#253027]">{business?.storeName}</h3><p className="mt-1 flex items-center gap-3"><RatingBadge rating={business?.rating} count={business?.totalReviews} className="text-sm" />{business?._id && <Link href={`/store/${business._id}#reviews`} className="text-xs underline text-slate-600">View reviews</Link>}</p>
                   {business?.description && <p className="text-sm text-slate-500 mt-0.5 max-w-md">{business.description}</p>}
                   <div className="flex flex-wrap gap-4 mt-2">
                     {business?.city && (
@@ -597,7 +598,7 @@ function ProductCard({ product, token, onDelete }) {
 
       {/* Product Info */}
       <div className="p-5">
-        <h4 className="font-bold text-[#253027] truncate mb-1">{product.name}</h4>
+        <h4 className="font-bold text-[#253027] truncate mb-1">{product.name}</h4><RatingBadge rating={product.rating} count={product.totalReviews} />
         {product.description && (
           <p className="text-xs text-slate-500 line-clamp-2 mb-3">{product.description}</p>
         )}

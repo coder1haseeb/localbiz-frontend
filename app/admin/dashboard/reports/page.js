@@ -1,6 +1,7 @@
 'use client';
 import { notify } from '../../../../lib/notify';
 import { clearSession } from '../../../../lib/session.js';
+import { RatingBadge } from '../../../../components/StarRating';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -79,6 +80,7 @@ export default function AdminReportsPage() {
           <nav className="flex-1 space-y-1 mt-2 text-sm">
             <Link href="/admin/dashboard" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg font-semibold"><span className="material-symbols-outlined">domain_verification</span><span>Store Approvals</span></Link>
             <Link href="/admin/dashboard/users" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg font-semibold"><span className="material-symbols-outlined">group</span><span>Users</span></Link>
+            <Link href="/admin/dashboard/complaints" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg font-semibold"><span className="material-symbols-outlined">report</span><span>Complaints</span></Link>
             <Link href="/admin/dashboard/categories" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg font-semibold"><span className="material-symbols-outlined">category</span><span>Categories</span></Link>
             <div className="flex items-center gap-3 px-4 py-3 bg-white text-red-600 shadow-sm rounded-lg font-semibold"><span className="material-symbols-outlined">insights</span><span>Reports</span></div>
             <Link href="/admin/dashboard/recommendations" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg font-semibold"><span className="material-symbols-outlined">model_training</span><span>AI Recommendations</span></Link>
@@ -149,6 +151,7 @@ export default function AdminReportsPage() {
                           <p className="text-xs text-slate-500">{s.city} · {s.ordersCount} orders</p>
                         </div>
                       </div>
+                      <RatingBadge rating={s.rating} count={s.totalReviews} />
                     </div>
                   ))}
                 </div>

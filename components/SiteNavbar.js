@@ -45,7 +45,7 @@ export default function SiteNavbar() {
     || pathname === '/profile' || pathname.startsWith('/dashboard') || pathname.startsWith('/admin/dashboard');
   const conditionalSidebar = pathname.startsWith('/product/');
   const customerArea = pathname === '/home' || pathname === '/cart' || pathname === '/checkout' || pathname === '/notifications'
-    || pathname === '/orders' || pathname.startsWith('/orders/') || pathname === '/returns' || pathname === '/profile'
+    || pathname === '/orders' || pathname.startsWith('/orders/') || pathname === '/returns' || pathname === '/complaints' || pathname === '/profile'
     || pathname === '/stores' || pathname === '/browse' || pathname === '/nearby' || pathname === '/recommendations' || pathname.startsWith('/product/') || pathname.startsWith('/store/');
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export default function SiteNavbar() {
   if (role === 'customer' && customerArea) {
     const links = [
       ['/home', 'storefront', 'Home'], ['/recommendations', 'auto_awesome', 'Recommended'], ['/browse', 'search', 'Search products'], ['/stores', 'store', 'All stores'], ['/nearby', 'near_me', 'Nearby stores'],
-      ['/cart', 'shopping_cart', 'My Cart'], ['/orders', 'receipt_long', 'My Orders'], ['/returns', 'assignment_return', 'Returns'],
+      ['/cart', 'shopping_cart', 'My Cart'], ['/orders', 'receipt_long', 'My Orders'], ['/returns', 'assignment_return', 'Returns'], ['/complaints', 'report', 'Complaints'],
       ['/notifications', 'notifications', 'Notifications'], ['/profile', 'account_circle', 'Account settings'],
     ];
     return <aside className="customer-global-sidebar h-screen w-72 fixed left-0 top-0 bg-[#efeee7] flex flex-col p-4 space-y-2 font-[var(--font-body-face)] text-[13px] font-medium z-50">

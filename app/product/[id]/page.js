@@ -1,4 +1,6 @@
 'use client';
+import { RatingBadge } from '../../../components/StarRating';
+import ReviewsSection from '../../../components/ReviewsSection';
 import { notify } from '../../../lib/notify';
 
 import { useState, useEffect } from 'react';
@@ -263,11 +265,12 @@ export default function ProductDetail() {
                     </span>
                   )}
                 </div>
-                <h1 className="text-4xl font-bold text-[#253027] mb-2">{product.name}</h1>
+                <h1 className="text-4xl font-bold text-[#253027] mb-2">{product.name}</h1><div className="mb-2"><RatingBadge rating={product.rating} count={product.totalReviews} className="text-sm" /></div>
                 {product.business && (
                   <p className="text-slate-600">
-                    Sold by <span className="font-semibold text-[#253027]">{product.business.storeName}</span>
+                    Sold by <Link href={`/store/${product.business._id}`} className="font-semibold text-[#253027] hover:underline">{product.business.storeName}</Link>
                     {product.business.city && ` · ${product.business.city}`}
+                    <RatingBadge rating={product.business.rating} count={product.business.totalReviews} className="ml-2" hideEmpty />
                   </p>
                 )}
               </div>
@@ -324,11 +327,11 @@ export default function ProductDetail() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {similarProducts.map(item => <Link key={item._id} href={`/product/${item._id}`} className="glass-card rounded-xl overflow-hidden hover:border-[#31543d] transition-colors">
                 {item.images?.[0] ? <img src={item.images[0]} alt="" className="w-full aspect-[4/3] object-cover" /> : <div className="w-full aspect-[4/3] bg-slate-100 flex items-center justify-center"><span className="material-symbols-outlined text-slate-400">inventory_2</span></div>}
-                <div className="p-4"><h3 className="font-semibold text-[#253027] line-clamp-2">{item.name}</h3><p className="text-sm text-slate-500">{item.business?.storeName}</p><p className="text-[#31543d] font-bold mt-2">Rs. {Number(item.price).toLocaleString()}</p></div>
+                <div className="p-4"><h3 className="font-semibold text-[#253027] line-clamp-2">{item.name}</h3><p className="text-sm text-slate-500">{item.business?.storeName}</p><RatingBadge rating={item.rating} count={item.totalReviews} hideEmpty /><p className="text-[#31543d] font-bold mt-2">Rs. {Number(item.price).toLocaleString()}</p></div>
               </Link>)}
             </div>
           </section>}
-        </main>
+        {product.business?._id && <div id="reviews-product" className="mt-12"><ReviewsSection kind="product" businessId={product.business._id} productId={product._id} onSummaryChange={({ rating, totalReviews }) => setProduct(prev => prev ? { ...prev, rating, totalReviews } : prev)} /></div>}</main>
       </div>
     </>
   );

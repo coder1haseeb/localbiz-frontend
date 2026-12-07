@@ -1,4 +1,6 @@
 'use client';
+import { RatingBadge } from '../../../components/StarRating';
+import ReviewsSection from '../../../components/ReviewsSection';
 import { useToastMessage } from '../../../lib/useToastMessage';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -97,7 +99,7 @@ export default function StoreDetailPage() {
             <div className={styles.heroBody}>
               <div className={styles.storeIdentity}>
                 <div className={styles.logo}>{store.logo ? <img src={store.logo} alt={`${store.storeName} logo`} /> : <span>{store.storeName?.charAt(0)?.toUpperCase() || 'S'}</span>}</div>
-                <div className={styles.identityText}><p className={styles.eyebrow}>{store.category?.name || 'Local business'} <span>·</span> {store.city || 'Pakistan'}</p><h1 id="store-title">{store.storeName}</h1><p className={styles.description}>{store.description || `Explore thoughtfully selected products from ${store.storeName}.`}</p></div>
+                <div className={styles.identityText}><p className={styles.eyebrow}>{store.category?.name || 'Local business'} <span>·</span> {store.city || 'Pakistan'}</p><h1 id="store-title">{store.storeName}</h1><p className="mt-1"><RatingBadge rating={store.rating} count={store.totalReviews} className="text-sm" /></p><p className={styles.description}>{store.description || `Explore thoughtfully selected products from ${store.storeName}.`}</p>{!isGuest && <Link href={`/complaints?store=${storeId}`} className="inline-block mt-3 text-sm underline opacity-80">Report this store</Link>}</div>
               </div>
               <div className={styles.heroFacts}>
                 <div><span className="material-symbols-outlined">inventory_2</span><strong>{products.length}</strong><span>products</span></div>
@@ -117,13 +119,13 @@ export default function StoreDetailPage() {
             {visibleProducts.length === 0 ? <div className={styles.emptyProducts}><span className="material-symbols-outlined">shopping_bag</span><h3>{products.length === 0 ? 'Products are coming soon' : 'No matching products'}</h3><p>{products.length === 0 ? 'Check back soon for new arrivals from this store.' : 'Try another search or category to explore more.'}</p>{products.length > 0 && <button type="button" onClick={() => { setSearch(''); setCategory('All products'); }}>Clear filters</button>}</div>
             : <div className={styles.grid}>{visibleProducts.map(product => <Link key={product._id} href={`/product/${product._id}`} className={styles.productCard}>
               <div className={styles.productImage}>{product.images?.[0] ? <img src={product.images[0]} alt={product.name} loading="lazy" /> : <span className="material-symbols-outlined">inventory_2</span>}{product.stockQty <= 0 && <span className={styles.soldOut}>Sold out</span>}{product.stockQty > 0 && <span className={styles.viewProduct} aria-hidden="true"><span className="material-symbols-outlined">arrow_outward</span></span>}</div>
-              <div className={styles.productDetails}><p>{product.category || store.category?.name || 'Local find'}</p><h3>{product.name}</h3><div><strong>{money(product.price)}</strong><span>View details <span aria-hidden="true">→</span></span></div></div>
+              <div className={styles.productDetails}><p>{product.category || store.category?.name || 'Local find'}</p><h3>{product.name}</h3><RatingBadge rating={product.rating} count={product.totalReviews} hideEmpty /><div><strong>{money(product.price)}</strong><span>View details <span aria-hidden="true">→</span></span></div></div>
             </Link>)}</div>}
           </section>
           {store.location?.coordinates?.length === 2 && <section className="mb-8 rounded-lg border border-[#d8ddd2] bg-white p-5"><h2 className="text-xl font-bold text-[#253027]">Find this store</h2><p className="mt-2 text-sm text-slate-600">{store.address}, {store.city}</p><a className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#31543d] underline" href={`https://www.openstreetmap.org/?mlat=${store.location.coordinates[1]}&mlon=${store.location.coordinates[0]}#map=16/${store.location.coordinates[1]}/${store.location.coordinates[0]}`} target="_blank" rel="noopener noreferrer"><span className="material-symbols-outlined">map</span>Open location on map</a></section>}
           <section className={styles.storyBanner}><div><p className={styles.sectionKicker}>SHOP CLOSE TO HOME</p><h2>Every order has a local story.</h2><p>Thanks for supporting independent businesses in your community.</p></div><Link href="/home">Explore more stores <span aria-hidden="true">↗</span></Link></section>
         </>}
-      </main>
+      {store && <div id="reviews" className="mx-auto w-full max-w-5xl px-5 pb-16"><ReviewsSection kind="store" businessId={storeId} onSummaryChange={({ rating, totalReviews }) => setStore(prev => prev ? { ...prev, rating, totalReviews } : prev)} /></div>}</main>
       <nav className={styles.mobileNav} aria-label="Mobile navigation"><Link href="/browse"><span className="material-symbols-outlined">explore</span>Discover</Link><Link href="/cart"><span className="material-symbols-outlined">shopping_bag</span>Cart</Link>{isGuest ? <Link href="/login"><span className="material-symbols-outlined">person</span>Sign in</Link> : <><Link href="/orders"><span className="material-symbols-outlined">receipt_long</span>Orders</Link><Link href="/profile"><span className="material-symbols-outlined">person</span>Profile</Link></>}</nav>
     </div>
   );

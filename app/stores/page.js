@@ -1,4 +1,5 @@
 'use client';
+import { RatingBadge } from '../../components/StarRating';
 import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useEffect, useState } from 'react';
@@ -61,7 +62,7 @@ export default function StoresPage() {
                 </div>
                 <div className="space-y-2 p-4">
                   <h2 className="break-words text-lg font-bold">{store.storeName}</h2>
-                  <p className="text-xs text-slate-500">{store.city || 'Local'} · {store.category?.name || 'Local store'}</p>
+                  <p className="text-xs text-slate-500">{store.city || 'Local'} · {store.category?.name || 'Local store'}</p><RatingBadge rating={store.rating} count={store.totalReviews} hideEmpty />
                   {store.description && <p className="line-clamp-2 break-words text-sm text-slate-600">{store.description}</p>}
                   <span className="inline-block text-sm font-semibold text-[#31543d]">Visit store →</span>
                 </div>
