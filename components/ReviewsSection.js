@@ -44,6 +44,29 @@ function RatingForm({ title, initial, businessId, productId, onSaved }) {
   </form>;
 }
 
+function EligibilityNotice({ kind }) {
+  const isProduct = kind === 'product';
+  return (
+    <div className="flex items-start gap-3.5 rounded-2xl border border-[#d6e0d8] bg-white p-4 sm:p-5 shadow-sm">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eef4f0] text-[#31543d]">
+        <span className="material-symbols-outlined text-[22px]" aria-hidden="true">local_shipping</span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-[#253027]">Verified delivery required to leave a review</p>
+        <p className="mt-1 text-sm text-slate-600">
+          {isProduct
+            ? 'You can rate and review this product once your order containing it has been delivered.'
+            : 'You can rate and review this store once you have a delivered order from it.'}
+        </p>
+        <Link href="/orders" className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#31543d] hover:underline">
+          Track your orders
+          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 // Reviews list + (for eligible customers) rating form.
 // kind: 'store' | 'product'.  Store view also lists purchased products the customer can rate.
 export default function ReviewsSection({ kind, businessId, productId, className = '', onSummaryChange }) {
@@ -101,15 +124,25 @@ export default function ReviewsSection({ kind, businessId, productId, className 
       <RatingBadge rating={data.rating} count={data.totalReviews} className="text-sm" />
     </div>
 
+    {!role && (
+      <div className="flex items-center justify-between gap-3 flex-wrap rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm text-slate-600">
+        <span className="inline-flex items-center gap-2">
+          <span className="material-symbols-outlined text-[18px] text-[#31543d]" aria-hidden="true">verified</span>
+          {`Sign in to rate this ${kind === 'product' ? 'product' : 'store'} after your order is delivered.`}
+        </span>
+        <Link href="/login" className="text-xs font-semibold text-[#31543d] hover:underline">Sign in</Link>
+      </div>
+    )}
+
     {role === 'customer' && eligibility && kind === 'store' && (eligibility.canRateStore
       ? <RatingForm key={`s-${eligibility.myStoreRating?.stars || 0}`} title={eligibility.myStoreRating ? 'Your store rating' : 'Rate this store'}
         initial={eligibility.myStoreRating} businessId={businessId} onSaved={saved} />
-      : <p className="text-sm text-slate-500">You can rate this store after you have a paid or delivered order from it.</p>)}
+      : <EligibilityNotice kind="store" />)}
 
     {kind === 'product' && role === 'customer' && eligibility && (myProduct
       ? <RatingForm key={`p-${myProduct.myRating?.stars || 0}`} title={myProduct.myRating ? 'Your product rating' : 'Rate this product'}
         initial={myProduct.myRating} businessId={businessId} productId={productId} onSaved={saved} />
-      : <p className="text-sm text-slate-500">You can rate this product after an order containing it is paid or delivered.</p>)}
+      : <EligibilityNotice kind="product" />)}
 
     {rateableProducts.length > 0 && <details className="bg-white border border-slate-200 rounded-xl p-4">
       <summary className="cursor-pointer font-semibold text-sm">Rate products you bought here ({rateableProducts.length})</summary>
@@ -118,7 +151,17 @@ export default function ReviewsSection({ kind, businessId, productId, className 
     </details>}
 
     {loading ? <p className="text-sm text-slate-500">Loading reviews...</p>
-      : data.ratings.length === 0 ? <p className="text-sm text-slate-500">No reviews yet.</p>
+      : data.ratings.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-white/70 px-6 py-8 text-center">
+          <span className="material-symbols-outlined text-3xl text-slate-400" aria-hidden="true">rate_review</span>
+          <p className="mt-2 text-sm font-semibold text-[#253027]">No reviews yet</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {kind === 'product'
+              ? 'Verified customer reviews will appear here after orders are delivered.'
+              : 'Reviews from customers with delivered orders will appear here.'}
+          </p>
+        </div>
+      )
       : <ul className="space-y-3">{data.ratings.map(r => <li key={r._id} className="bg-white border border-slate-200 rounded-xl p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2"><Stars value={r.stars} /><strong className="text-sm">{r.customerName}</strong></div>

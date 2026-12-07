@@ -217,7 +217,7 @@ export default function OrderDetailPage() {
             <div className="glass-card rounded-2xl p-6">
               <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wide mb-3">Store</h3>
               <p className="font-bold text-[#253027]">{order.business?.storeName}</p>
-                {(order.status === 'delivered' || (order.paymentStatus === 'paid' && order.status !== 'cancelled')) && order.business?._id && <Link href={`/store/${order.business._id}#reviews`} className="text-xs font-semibold text-[#31543d] hover:underline">Rate this store</Link>}
+                {order.status === 'delivered' && order.business?._id && <Link href={`/store/${order.business._id}#reviews`} className="text-xs font-semibold text-[#31543d] hover:underline">Rate this store</Link>}
               <p className="text-sm text-slate-500 mt-1">{order.business?.address}, {order.business?.city}</p>
               <p className="text-sm text-slate-500">{order.business?.phone}</p>
             </div>
@@ -252,7 +252,7 @@ export default function OrderDetailPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-bold text-[#31543d] text-sm">Rs. {((item.price ?? item.product?.price ?? 0) * item.quantity).toLocaleString()}</span>
-                    {(order.status === 'delivered' || (order.paymentStatus === 'paid' && order.status !== 'cancelled')) && <Link href={`/product/${item.product?._id || item.product}#reviews-product`} className="text-xs font-semibold text-[#31543d] hover:underline">Rate product</Link>}
+                    {order.status === 'delivered' && <Link href={`/product/${item.product?._id || item.product}#reviews-product`} className="text-xs font-semibold text-[#31543d] hover:underline">Rate product</Link>}
                     {order.status === 'delivered' && (
                       <button
                         onClick={() => setReturnModal(item)}

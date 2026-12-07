@@ -331,7 +331,7 @@ export default function ProductDetail() {
               </Link>)}
             </div>
           </section>}
-        {product.business?._id && <div id="reviews-product" className="mt-12"><ReviewsSection kind="product" businessId={product.business._id} productId={product._id} onSummaryChange={({ rating, totalReviews }) => setProduct(prev => prev ? { ...prev, rating, totalReviews } : prev)} /></div>}</main>
+        {product.business?._id && <div id="reviews-product" className="mt-12 pb-16"><ReviewsSection kind="product" businessId={product.business._id} productId={product._id} onSummaryChange={({ rating, totalReviews }) => setProduct(prev => prev ? { ...prev, rating, totalReviews } : prev)} /></div>}</main>
       </div>
     </>
   );
