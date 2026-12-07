@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../../lib/notify';
 import { clearSession } from '../../../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -49,7 +50,7 @@ export default function AdminCategoriesPage() {
       const res = await fetch(`${base}/admin/categories`, { method: 'POST', headers: authHeaders(), body: JSON.stringify(newCat) });
       const data = await res.json();
       if (data.success) { setNewCat({ name: '', icon: '' }); fetchAll(); }
-      else alert(data.message || 'Failed to create category');
+      else notify(data.message || 'Failed to create category');
     } finally { setBusy(false); }
   };
 
@@ -59,7 +60,7 @@ export default function AdminCategoriesPage() {
       const res = await fetch(`${base}/admin/categories/${cat._id}`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify(updates) });
       const data = await res.json();
       if (data.success) { setEditingCat(null); fetchAll(); }
-      else alert(data.message || 'Failed to update category');
+      else notify(data.message || 'Failed to update category');
     } finally { setBusy(false); }
   };
 
@@ -70,7 +71,7 @@ export default function AdminCategoriesPage() {
       const res = await fetch(`${base}/admin/categories/${catId}`, { method: 'DELETE', headers: authHeaders() });
       const data = await res.json();
       if (data.success) fetchAll();
-      else alert(data.message || 'Failed to delete category');
+      else notify(data.message || 'Failed to delete category');
     } finally { setBusy(false); }
   };
 
@@ -82,7 +83,7 @@ export default function AdminCategoriesPage() {
       const res = await fetch(`${base}/admin/categories/service-areas`, { method: 'POST', headers: authHeaders(), body: JSON.stringify({ city: newArea }) });
       const data = await res.json();
       if (data.success) { setNewArea(''); fetchAll(); }
-      else alert(data.message || 'Failed to add service area');
+      else notify(data.message || 'Failed to add service area');
     } finally { setBusy(false); }
   };
 

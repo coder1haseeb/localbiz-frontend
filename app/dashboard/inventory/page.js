@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../lib/notify';
 import { clearSession } from '../../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -36,7 +37,7 @@ export default function InventoryPage() {
 
   const updateStock = async (productId, operation) => {
     const qty = parseInt(stockInputs[productId]);
-    if (!qty && qty !== 0) { alert('Enter a quantity'); return; }
+    if (!qty && qty !== 0) { notify('Enter a quantity'); return; }
     setUpdating(productId);
     const token = localStorage.getItem('authToken');
     try {
@@ -49,7 +50,7 @@ export default function InventoryPage() {
       if (data.success) {
         setStockInputs(prev => ({ ...prev, [productId]: '' }));
         fetchInventory();
-      } else alert(data.message || 'Failed to update stock');
+      } else notify(data.message || 'Failed to update stock');
     } catch (err) {
       console.error('Stock update failed:', err);
     } finally {
@@ -63,7 +64,7 @@ export default function InventoryPage() {
       const res = await fetch(`/api/v1/business/inventory/export`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) { alert('Export failed'); return; }
+      if (!res.ok) { notify('Export failed'); return; }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');

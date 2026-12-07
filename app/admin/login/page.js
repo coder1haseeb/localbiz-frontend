@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../../lib/useToastMessage';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -9,7 +10,7 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
@@ -161,7 +162,7 @@ export default function AdminLoginPage() {
         <div className="text-center mt-6 text-sm text-slate-600">
           <p>
             Only authorized super admins can access this page.{' '}
-            <span className="text-red-500 font-semibold">⚠️ Secure Access</span>
+            <span className="text-red-500 font-semibold">Secure Access</span>
           </p>
         </div>
       </div>

@@ -1,4 +1,6 @@
 'use client';
+import { useToastMessage } from '../../lib/useToastMessage';
+import { notify } from '../../lib/notify';
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -40,7 +42,7 @@ export default function CheckoutPage() {
   const [mobileNumber, setMobileNumber] = useState('');
   const [loading, setLoading] = useState(true);
   const [placing, setPlacing] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [orderForProof, setOrderForProof] = useState(null);
 
   const fetchData = useCallback(async () => {
@@ -125,6 +127,7 @@ export default function CheckoutPage() {
       });
       const data = await readApiResponse(res);
       if (!res.ok || !data.success) throw new Error(data.message || 'Could not save address.');
+      notify('Address saved.', 'success');
       setAddresses(data.data);
       setSelectedAddressId(data.data[data.data.length - 1]._id);
       setUseManual(false);
@@ -184,6 +187,7 @@ export default function CheckoutPage() {
       }
 
       orderPlaced = true;
+      notify('Order placed successfully.', 'success');
 
       const orders = data.data.orders || [];
       const firstOrder = orders[0];

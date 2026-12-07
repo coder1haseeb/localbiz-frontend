@@ -1,60 +1,70 @@
 'use client';
+import { useToastMessage } from '../../lib/useToastMessage';
+import { notify } from '../../lib/notify';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getSession } from '../../lib/session';
+import { fetchRecommendationPage } from '../../lib/recommendationRequest';
 
 export default function RecommendationsPage() {
   const router = useRouter();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [cartMessage, setCartMessage] = useState('');
+  const [error, setError] = useToastMessage();
+  const setCartMessage = notify;
   const [addingId, setAddingId] = useState(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState('');
   const [hasMore, setHasMore] = useState(false);
+  const [recommendationMode, setRecommendationMode] = useState(null);
   const nextOffset = useRef(0);
-  const requestBusy = useRef(false);
+  const activeRequest = useRef(null);
 
   const loadRecommendations = useCallback(async (append = false) => {
-    if (requestBusy.current) return;
+    if (activeRequest.current) return;
     const session = getSession();
     if (!session || session.user.role !== 'customer') {
       router.replace('/login?next=%2Frecommendations');
       return;
     }
 
-    requestBusy.current = true;
+    const controller = new AbortController();
+    activeRequest.current = controller;
     if (append) setLoadingMore(true);
     else { setLoading(true); setError(''); }
     setMoreError('');
     try {
       const offset = append ? nextOffset.current : 0;
-      const response = await fetch(`/api/v1/recommendations?limit=${append ? 10 : 30}&offset=${offset}`, {
-        headers: { Authorization: `Bearer ${session.token}` },
-        cache: 'no-store',
-      });
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) throw new Error('Recommendations are temporarily unavailable.');
-      const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.message || 'Could not load recommendations.');
-      const incoming = Array.isArray(data.data?.products) ? data.data.products : [];
+      const data = await fetchRecommendationPage({ token: session.token, limit: append ? 10 : 30, offset, signal: controller.signal });
+      if (activeRequest.current !== controller) return;
+      const incoming = Array.isArray(data?.products) ? data.products : [];
       setProducts(previous => append ? [...previous, ...incoming.filter(product => !previous.some(existing => existing._id === product._id))] : incoming);
-      nextOffset.current = data.data?.pagination?.nextOffset ?? offset + incoming.length;
-      setHasMore(Boolean(data.data?.pagination?.hasMore));
+      nextOffset.current = data?.pagination?.nextOffset ?? offset + incoming.length;
+      setHasMore(Boolean(data?.pagination?.hasMore));
+      setRecommendationMode(data?.recommendationMode || null);
     } catch (err) {
+      if (activeRequest.current !== controller) return;
+      if (err.status === 401) { router.replace('/login?next=%2Frecommendations'); return; }
       if (append) setMoreError(err.message || 'Could not load more recommendations.');
       else setError(err.message || 'Could not load recommendations.');
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
-      requestBusy.current = false;
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, [router]);
 
-  useEffect(() => { loadRecommendations(); }, [loadRecommendations]);
+  useEffect(() => {
+    loadRecommendations();
+    return () => {
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+    };
+  }, [loadRecommendations]);
 
   const addToCart = async product => {
     const session = getSession();
@@ -87,14 +97,14 @@ export default function RecommendationsPage() {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a14f32] mb-2">For you</p>
           <h1 className="text-3xl md:text-4xl font-bold">Recommended products</h1>
-          <p className="mt-2 text-sm text-slate-600">Products you browsed and related choices based on your searches and interests.</p>
+          <p className="mt-2 text-sm text-slate-600">{recommendationMode === 'popular'
+            ? 'Popular products to get you started. Browse or search to personalize your suggestions.'
+            : 'Discover local products, with suggestions tailored to your browsing and searches as you shop.'}</p>
         </div>
         <button type="button" onClick={() => loadRecommendations()} disabled={loading || loadingMore} className="rounded-lg border border-[#31543d] px-4 py-2.5 text-sm font-semibold text-[#31543d] hover:bg-[#e7eee5] disabled:opacity-50">
           {loading ? 'Loading…' : 'Refresh suggestions'}
         </button>
       </div>
-
-      {cartMessage && <p role="status" className="mb-5 rounded-lg border border-[#b9c9b4] bg-white px-4 py-3 text-sm font-medium">{cartMessage}</p>}
       {loading ? <p role="status" className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-600">Finding products for you…</p>
         : error ? <div role="alert" className="rounded-xl border border-red-200 bg-white p-10 text-center"><p className="text-red-700">{error}</p><button type="button" onClick={() => loadRecommendations()} className="mt-4 text-sm font-semibold text-[#31543d] underline">Try again</button></div>
         : products.length === 0 ? <div className="rounded-xl border border-slate-200 bg-white p-10 text-center"><span className="material-symbols-outlined text-4xl text-[#31543d]">explore</span><h2 className="mt-3 text-xl font-bold">No recommendations yet</h2><p className="mt-2 text-sm text-slate-600">Search or browse products to build your recommendations. Matching products will appear here when available.</p><Link href="/browse" className="mt-5 inline-block rounded-lg bg-[#31543d] px-5 py-3 text-sm font-semibold text-white">Search products</Link></div>

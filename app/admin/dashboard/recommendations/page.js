@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../../../lib/useToastMessage';
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -44,7 +45,7 @@ export default function AdminRecommendationPage() {
   const [training, setTraining] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [refresh, setRefresh] = useState(0);
 
   const authToken = useCallback(() => {

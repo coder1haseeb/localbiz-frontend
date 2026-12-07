@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../lib/notify';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ export default function GuestCart() {
       .filter(item => item.quantity > 0);
     setItems(next);
     writeGuestCart(next);
+    notify(quantity > 0 ? 'Cart updated.' : 'Item removed from cart.', 'success');
   };
   const groups = groupCartItems(items, item => products[item.productId]);
   const selectedGroup = groups.find(group => group.id === selectedStore) || (groups.length === 1 && groups[0].id ? groups[0] : null);

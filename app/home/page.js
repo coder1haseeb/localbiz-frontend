@@ -11,7 +11,10 @@ export default function CustomerDashboard() {
   const [recommendations, setRecommendations] = useState([]);
   const [userName, setUserName] = useState('there');
   const [search, setSearch] = useState('');
-  const [stats, setStats] = useState({ totalOrders: 0, totalSpent: 0, cartCount: 0 });
+  const [stats, setStats] = useState({ cartCount: 0 });
+  const [loading, setLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState({});
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const token = localStorage.getItem('authToken');
@@ -22,38 +25,44 @@ export default function CustomerDashboard() {
       if (user?.fullName) setUserName(user.fullName.split(' ')[0]);
     } catch { /* Keep the welcome fallback if local data is malformed. */ }
 
-    // Fetch verified stores
-    const apiUrl = `/api/v1/stores?limit=50`;
-    fetch(apiUrl)
-      .then(r => r.json())
-      .then(data => {
-        if (data.success && data.data?.stores) {
-          setStores(data.data.stores);
-        } else if (data.data?.stores) {
-          setStores(data.data.stores);
-        } else {
-          console.warn('Unexpected response structure:', data);
-        }
-      })
-      .catch(err => console.error('Failed to fetch stores:', err));
-
-    fetch(`/api/v1/recommendations?limit=5`, {
-      headers: { Authorization: `Bearer ${token}` },
-    }).then(r => r.json()).then(data => {
-      if (data.success) setRecommendations(data.data.products || []);
-    }).catch(err => console.error('Failed to fetch recommendations:', err));
-
-    fetch(`/api/v1/cart`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(r => r.json())
-      .then(data => {
-        if (data.success && data.data?.items) {
-          setStats(prev => ({ ...prev, cartCount: data.data.items.length }));
-        }
-      })
-      .catch(err => console.error('Failed to fetch cart:', err));
-  }, []);
+    let active = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    setLoading(true);
+    setLoadErrors({});
+    const read = async (url, authenticated = false) => {
+      const response = await fetch(url, {
+        signal: controller.signal, cache: 'no-store',
+        ...(authenticated ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || 'Could not load data.');
+      return data.data;
+    };
+    Promise.allSettled([
+      read('/api/v1/stores?limit=50').then(data => {
+        if (!Array.isArray(data?.stores)) throw new Error('Invalid stores response.');
+        if (active) setStores(data.stores);
+      }),
+      read('/api/v1/recommendations?limit=5', true).then(data => {
+        if (!Array.isArray(data?.products)) throw new Error('Invalid recommendations response.');
+        if (active) setRecommendations(data.products);
+      }),
+      read('/api/v1/cart', true).then(data => {
+        if (!Array.isArray(data?.items)) throw new Error('Invalid cart response.');
+        if (active) setStats({ cartCount: data.items.length });
+      }),
+    ]).then(results => {
+      if (!active) return;
+      const errors = {};
+      ['stores', 'recommendations', 'cart'].forEach((key, index) => {
+        if (results[index].status === 'rejected') errors[key] = true;
+      });
+      setLoadErrors(errors);
+      setLoading(false);
+    }).finally(() => clearTimeout(timeout));
+    return () => { active = false; clearTimeout(timeout); controller.abort(); };
+  }, [router, reload]);
 
   const handleLogout = () => {
     clearSession();
@@ -134,6 +143,14 @@ export default function CustomerDashboard() {
             <Link href="/nearby" className="inline-flex items-center gap-2 rounded-lg border border-[#31543d] px-4 py-2 text-sm font-semibold text-[#31543d]"><span className="material-symbols-outlined text-lg">near_me</span>Stores near me</Link>
           </section>
 
+          {loading ? <div role="status" aria-live="polite" className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-xl border border-slate-200 bg-white p-10 text-[#31543d]">
+            <span aria-hidden="true" className="h-10 w-10 animate-spin rounded-full border-4 border-[#d8ddd2] border-t-[#31543d]" />
+            <p className="text-sm font-semibold">Loading your stores, recommendations and cart…</p>
+          </div> : <>
+          {Object.keys(loadErrors).length > 0 && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p>Some information could not be loaded. Please try again.</p>
+            <button type="button" onClick={() => setReload(value => value + 1)} className="font-semibold underline">Try again</button>
+          </div>}
           {/* Quick Stats */}
           <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="glass-card rounded-2xl p-6 shadow-sm">
@@ -144,7 +161,7 @@ export default function CustomerDashboard() {
                 <span className="text-xs font-bold text-emerald-600 bg-emerald-100 px-2 py-1 rounded-full">Live</span>
               </div>
               <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-1">Local stores</p>
-              <h3 className="text-3xl font-bold text-[#253027]">{stores.length}</h3>
+              <h3 className="text-3xl font-bold text-[#253027]">{loadErrors.stores ? '—' : stores.length}</h3>
               <p className="text-xs text-slate-400 mt-2">Local businesses available</p>
             </div>
 
@@ -153,10 +170,10 @@ export default function CustomerDashboard() {
                 <div className="w-11 h-11 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">
                   <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>shopping_bag</span>
                 </div>
-                <span className="text-xs font-bold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">{stats.cartCount}</span>
+                <span className="text-xs font-bold text-orange-600 bg-orange-100 px-2 py-1 rounded-full">{loadErrors.cart ? '—' : stats.cartCount}</span>
               </div>
               <p className="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-1">In Your Cart</p>
-              <h3 className="text-3xl font-bold text-[#253027]">{stats.cartCount}</h3>
+              <h3 className="text-3xl font-bold text-[#253027]">{loadErrors.cart ? '—' : stats.cartCount}</h3>
               <Link href="/cart" className="text-xs text-[#31543d] font-semibold mt-2 inline-block hover:underline">View Cart →</Link>
             </div>
 
@@ -173,15 +190,15 @@ export default function CustomerDashboard() {
             </div>
           </section>
 
-          {recommendations.length > 0 && <section className="mb-10">
+          <section className="mb-10">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold text-[#253027]">Recommended for you</h2><Link href="/recommendations" className="text-sm font-semibold text-[#31543d] underline">View all recommendations →</Link></div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
+            {loadErrors.recommendations ? <p className="rounded-lg border border-amber-200 bg-white p-6 text-sm text-slate-600">Recommendations could not be loaded. Please try again.</p> : recommendations.length === 0 ? <p className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-600">Browse or search products to find recommendations for your interests.</p> : <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4 w-full">
               {recommendations.map(product => <Link key={product._id} href={`/product/${product._id}`} className="min-w-0 bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-[#31543d] transition-colors">
                 {product.images?.[0] ? <img src={product.images[0]} alt="" className="w-full h-28 object-cover" /> : <div className="w-full h-28 bg-slate-100 flex items-center justify-center"><span className="material-symbols-outlined text-slate-400">inventory_2</span></div>}
                 <div className="p-3"><h3 className="text-sm font-semibold line-clamp-2">{product.name}</h3><p className="truncate text-xs text-slate-500">{product.business?.storeName}</p><p className="text-sm text-[#31543d] mt-1">Rs. {product.price?.toLocaleString()}</p></div>
               </Link>)}
-            </div>
-          </section>}
+            </div>}
+          </section>
 
           {/* Stores Section */}
           <section className="space-y-6">
@@ -197,12 +214,12 @@ export default function CustomerDashboard() {
               <Link href="/stores" className="text-sm font-semibold text-[#31543d] underline">View all stores →</Link>
               <Link href="/cart" className="flex items-center gap-2 px-4 py-2 bg-[#31543d] text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-indigo-500/25 transition-all">
                 <span className="material-symbols-outlined text-base">shopping_cart</span>
-                Cart ({stats.cartCount})
+                {loadErrors.cart ? 'View cart' : `Cart (${stats.cartCount})`}
               </Link>
               </div>
             </div>
 
-            {stores.length === 0 ? (
+            {loadErrors.stores ? <div className="glass-card rounded-xl p-10 text-center text-sm text-slate-600">Stores could not be loaded. Please try again.</div> : stores.length === 0 ? (
               <div className="glass-card rounded-2xl p-16 text-center">
                 <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                   <span className="material-symbols-outlined text-3xl text-slate-400">store</span>
@@ -248,6 +265,7 @@ export default function CustomerDashboard() {
               </div>
             )}
           </section>
+          </>}
         </main>
         </div>
       </>

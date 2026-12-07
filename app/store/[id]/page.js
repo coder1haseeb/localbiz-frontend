@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../../lib/useToastMessage';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -14,7 +15,7 @@ export default function StoreDetailPage() {
   const [store, setStore] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All products');
   const [sort, setSort] = useState('featured');

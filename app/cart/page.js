@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../lib/notify';
 import { clearSession } from '../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -67,9 +68,9 @@ export default function CartPage() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ quantity: newQty }),
       });
-      if (res.ok) await fetchCart();
+      if (res.ok) { notify('Cart updated.', 'success'); await fetchCart(); } else { const data = await res.json(); notify(data.message || 'Could not update cart.', 'error'); }
     } catch (err) {
-      console.error('Update failed:', err);
+      notify('Could not update cart. Please try again.', 'error');
     } finally {
       setUpdating(null);
     }
@@ -83,9 +84,9 @@ export default function CartPage() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) await fetchCart();
+      if (res.ok) { notify('Item removed from cart.', 'success'); await fetchCart(); } else { const data = await res.json(); notify(data.message || 'Could not remove item.', 'error'); }
     } catch (err) {
-      console.error('Remove failed:', err);
+      notify('Could not remove item. Please try again.', 'error');
     } finally {
       setUpdating(null);
     }

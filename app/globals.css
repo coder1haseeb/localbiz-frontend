@@ -35,6 +35,12 @@ p { line-height: 1.65; }
 ::selection { background: #cbdacb; color: #253027; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 button { cursor: pointer; }
+.site-notifications { position: fixed; inset: auto; top: 1rem; right: 1rem; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; z-index: 1000; width: min(24rem, calc(100vw - 2rem)); display: grid; gap: .65rem; pointer-events: none; }
+.site-notification { pointer-events: auto; display: flex; align-items: start; gap: .75rem; padding: 1rem; border: 1px solid #d8ddd2; border-left: 4px solid #31543d; border-radius: 8px; background: #fffefa; color: #253027; box-shadow: 0 4px 20px #0002; animation: notification-enter .2s ease-out; }
+.site-notification p { flex: 1; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.site-notification button { flex-shrink: 0; font-size: .7rem; font-weight: 600; text-decoration: underline; }
+.site-notification-error { border-left-color: #b85665; }
+@keyframes notification-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 .admin-edit-dialog { position: fixed; inset: 0; margin: auto; width: calc(100% - 2rem); max-width: 36rem; max-height: calc(100dvh - 2rem); padding: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 8px; background: #fffefa; color: var(--foreground); }
 .admin-edit-dialog::backdrop { background: rgb(0 0 0 / .5); }
 .admin-edit-form { display: flex; flex-direction: column; max-height: calc(100dvh - 2rem); }

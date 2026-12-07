@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../../../lib/notify';
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -70,12 +71,12 @@ export default function EditProductPage() {
           );
         }
       } else {
-        alert(data.message || 'Failed to load product');
+        notify(data.message || 'Failed to load product');
         router.push('/dashboard');
       }
     } catch (err) {
       console.error('Error fetching product:', err);
-      alert('An error occurred');
+      notify('An error occurred');
       router.push('/dashboard');
     } finally {
       setLoading(false);
@@ -157,16 +158,16 @@ export default function EditProductPage() {
       const data = await res.json();
 
       if (res.ok) {
-        alert('Product updated successfully!');
+        notify('Product updated successfully!');
         router.push('/dashboard');
       } else if (data.errors) {
-        alert(`Error: ${data.errors.map(e => e.message).join(', ')}`);
+        notify(`Error: ${data.errors.map(e => e.message).join(', ')}`);
       } else {
-        alert(data.message || 'Failed to update product');
+        notify(data.message || 'Failed to update product');
       }
     } catch (err) {
       console.error('Error updating product:', err);
-      alert('An error occurred. Please try again.');
+      notify('An error occurred. Please try again.');
     } finally {
       setUpdating(false);
     }

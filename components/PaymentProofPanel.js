@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../lib/useToastMessage';
 
 import { useId, useState } from 'react';
 
@@ -6,7 +7,7 @@ export default function PaymentProofPanel({ order, onSubmitted }) {
   const [proofImage, setProofImage] = useState('');
   const [filename, setFilename] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useToastMessage();
   const inputId = useId();
   const bank = order.business?.bankDetails || {};
 

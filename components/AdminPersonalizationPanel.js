@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../lib/useToastMessage';
 
 import { useEffect, useState } from 'react';
 import { getSession } from '../lib/session';
@@ -35,7 +36,7 @@ export default function AdminPersonalizationPanel({ refresh = 0 }) {
   const [page, setPage] = useState(1);
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [selectedId, setSelectedId] = useState('');
   const [detail, setDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);

@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../../lib/useToastMessage';
 import { clearSession } from '../../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -11,7 +12,7 @@ export default function BusinessProfilePage() {
   const [business, setBusiness] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useToastMessage();
   const [imageError, setImageError] = useState('');
   const [form, setForm] = useState({ storeName: '', description: '', address: '', city: '', phone: '', logo: '', coverImage: '', operatingHours: {}, location: null, bankDetails: { bankName: '', accountName: '', accountNumber: '', iban: '' } });
 

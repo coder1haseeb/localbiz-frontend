@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../lib/notify';
 
 import Link from 'next/link';
 import { useState } from 'react';
@@ -27,7 +28,7 @@ export default function BusinessOwnerRegisterPage() {
 
   const handleContinue = () => {
     if (!formData.fullName || !formData.email || !formData.password || !formData.phone) {
-      alert('Please fill in all fields');
+      notify('Please fill in all fields');
       return;
     }
     localStorage.removeItem('businessOwnerData');

@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -13,7 +14,7 @@ export default function VerifyEmailForm({ email }) {
 
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [success, setSuccess] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);

@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../lib/notify';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -111,7 +112,7 @@ export default function OrderDetailPage() {
         setMsg('Order cancelled.');
         fetchOrder();
       } else {
-        alert(data.message || 'Failed to cancel order');
+        notify(data.message || 'Failed to cancel order');
       }
     } catch (err) {
       console.error('Cancel failed:', err);
@@ -126,7 +127,7 @@ export default function OrderDetailPage() {
       const res = await fetch(`/api/v1/invoices/${id}/download`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) { alert('Failed to download invoice'); return; }
+      if (!res.ok) { notify('Failed to download invoice'); return; }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -138,12 +139,12 @@ export default function OrderDetailPage() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Invoice download failed:', err);
-      alert('Failed to download invoice');
+      notify('Failed to download invoice');
     }
   };
 
   const submitReturn = async () => {
-    if (!returnReason.trim()) { alert('Please provide a reason.'); return; }
+    if (!returnReason.trim()) { notify('Please provide a reason.'); return; }
     setBusy(true);
     const token = localStorage.getItem('authToken');
     try {
@@ -164,7 +165,7 @@ export default function OrderDetailPage() {
         setReturnReason('');
         setReturnDesc('');
       } else {
-        alert(data.message || 'Failed to submit return');
+        notify(data.message || 'Failed to submit return');
       }
     } catch (err) {
       console.error('Return failed:', err);

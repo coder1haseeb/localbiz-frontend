@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../lib/notify';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -13,7 +14,7 @@ export default function PublicCatalogue({ full = false }) {
   const [products, setProducts] = useState([]);
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(!full);
-  const [message, setMessage] = useState('');
+  const setMessage = notify;
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
 
@@ -121,7 +122,6 @@ export default function PublicCatalogue({ full = false }) {
       <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search products or stores" aria-label="Search products or stores" />
       <button type="submit">Search</button>
     </form>
-    {message && <p role="status" className="catalogue-message">{message}</p>}
     {full && !search ? <p className="catalogue-prompt">Search for a product or store to see results.</p>
       : loading ? <p>Loading products and stores…</p> : <>
       <h3>Products</h3>

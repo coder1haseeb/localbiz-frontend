@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -10,7 +11,7 @@ export default function StoresPage() {
   const [stores, setStores] = useState([]);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 0 });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {

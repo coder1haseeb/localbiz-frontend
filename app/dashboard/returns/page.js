@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../lib/notify';
 import { clearSession } from '../../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -60,7 +61,7 @@ export default function BusinessReturnsPage() {
       if (data.success) {
         setNoteModal(null);
         fetchReturns(activeTab);
-      } else alert(data.message || 'Failed to update return');
+      } else notify(data.message || 'Failed to update return');
     } catch (err) {
       console.error('Return decision failed:', err);
     } finally {

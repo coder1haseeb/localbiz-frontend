@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../../lib/notify';
 import AdminRecordActions from '../../../../components/AdminRecordActions';
 import { clearSession } from '../../../../lib/session.js';
 
@@ -51,9 +52,9 @@ export default function AdminUsersPage() {
       });
       const data = await res.json();
       if (data.success) fetchUsers();
-      else alert(data.message || 'Action failed');
+      else notify(data.message || 'Action failed');
     } catch (err) {
-      alert(err.message || 'Action failed. Please try again.');
+      notify(err.message || 'Action failed. Please try again.');
     } finally {
       setBusy(null);
     }

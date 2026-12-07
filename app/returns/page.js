@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -7,7 +8,7 @@ import { useRouter } from 'next/navigation';
 export default function ReturnsPage() {
   const router = useRouter();
   const [returns, setReturns] = useState([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
 
   useEffect(() => {
     const token = localStorage.getItem('authToken');

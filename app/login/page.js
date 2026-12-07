@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -14,7 +15,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {

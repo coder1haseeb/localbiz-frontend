@@ -1,4 +1,5 @@
 'use client';
+import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -16,7 +17,7 @@ export default function ResetPasswordForm({ email }) {
   });
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useToastMessage();
   const [success, setSuccess] = useState(false);
 
   const handleChange = (e) => {

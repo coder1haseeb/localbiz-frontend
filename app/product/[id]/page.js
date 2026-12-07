@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../lib/notify';
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -13,7 +14,7 @@ export default function ProductDetail() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
-  const [cartMsg, setCartMsg] = useState('');
+  const setCartMsg = notify;
   const [cartLoading, setCartLoading] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [similarProducts, setSimilarProducts] = useState([]);
@@ -56,7 +57,7 @@ export default function ProductDetail() {
     if (!session) {
       setCartLoading(true);
       try {
-        if (await addGuestItem(id, quantity)) setCartMsg('✅ Added to your cart!');
+        if (await addGuestItem(id, quantity)) setCartMsg('Added to your cart!');
       } catch (error) { setCartMsg(error.message || 'Could not add this product to your cart.'); }
       finally { setCartLoading(false); }
       return; 
@@ -78,7 +79,7 @@ export default function ProductDetail() {
 
       if (res.ok) {
         window.dispatchEvent(new Event('localbiz:cart'));
-        setCartMsg('✅ Added to cart!');
+        setCartMsg('Added to cart!');
         setTimeout(() => setCartMsg(''), 3000);
       } else {
         setCartMsg(data.message || 'Failed to add to cart');
@@ -306,16 +307,6 @@ export default function ProductDetail() {
                     </button>
                   </div>
                 </div>
-
-                {cartMsg && (
-                  <div className={`p-3 rounded-lg text-sm font-semibold text-center ${
-                    cartMsg.includes('✅')
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-red-100 text-red-600'
-                  }`}>
-                    {cartMsg}
-                  </div>
-                )}
 
                 <button
                   onClick={handleAddToCart}

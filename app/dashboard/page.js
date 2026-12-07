@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../lib/notify';
 import { clearSession } from '../../lib/session.js';
 
 import { useState, useEffect } from 'react';
@@ -366,16 +367,16 @@ function AddProductForm({ businessId, token, onSuccess }) {
       const data = await res.json();
 
       if (res.ok) {
-        alert('Product added successfully!');
+        notify('Product added successfully!');
         onSuccess();
       } else if (data.errors) {
-        alert(`Error: ${data.errors.map(e => e.message).join(', ')}`);
+        notify(`Error: ${data.errors.map(e => e.message).join(', ')}`);
       } else {
-        alert(data.message || 'Failed to add product');
+        notify(data.message || 'Failed to add product');
       }
     } catch (err) {
       console.error('Error adding product:', err);
-      alert('An error occurred. Please try again.');
+      notify('An error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -552,14 +553,14 @@ function ProductCard({ product, token, onDelete }) {
       );
 
       if (res.ok) {
-        alert('Product deleted successfully');
+        notify('Product deleted successfully');
         onDelete();
       } else {
-        alert('Failed to delete product');
+        notify('Failed to delete product');
       }
     } catch (err) {
       console.error('Error deleting product:', err);
-      alert('An error occurred');
+      notify('An error occurred');
     } finally {
       setIsDeleting(false);
     }

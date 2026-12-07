@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../lib/notify';
 import { clearSession } from '../../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -58,7 +59,7 @@ export default function BusinessOrdersPage() {
       });
       const data = await res.json();
       if (data.success) fetchOrders(activeTab);
-      else alert(data.message || 'Failed to update status');
+      else notify(data.message || 'Failed to update status');
     } catch (err) {
       console.error('Update failed:', err);
     } finally {

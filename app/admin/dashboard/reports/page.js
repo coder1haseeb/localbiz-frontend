@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../../lib/notify';
 import { clearSession } from '../../../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -40,7 +41,7 @@ export default function AdminReportsPage() {
       const res = await fetch(`/api/v1/admin/reports/export`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) { alert('Export failed'); return; }
+      if (!res.ok) { notify('Export failed'); return; }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');

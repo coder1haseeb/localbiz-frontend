@@ -5,6 +5,7 @@ import SessionGate from "../components/SessionGate";
 import BusinessRegistrationProvider from "../components/BusinessRegistrationProvider";
 import SidebarMenuButton from "../components/SidebarMenuButton";
 import SiteNavbar from "../components/SiteNavbar";
+import Notifications from "../components/Notifications";
 
 const bodyFont = Roboto({
   variable: "--font-body-face",
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
         <BusinessRegistrationProvider><SessionGate>{children}</SessionGate></BusinessRegistrationProvider>
         <SidebarMenuButton />
         <BackButton />
+        <Notifications />
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../lib/notify';
 import AdminRecordActions from '../../../components/AdminRecordActions';
 import { clearSession } from '../../../lib/session.js';
 
@@ -137,17 +138,17 @@ export default function AdminDashboard() {
       if (data.success) {
         fetchBusinesses(token);
       } else {
-        alert('Failed to approve: ' + data.message);
+        notify('Failed to approve: ' + data.message);
       }
     } catch (err) {
       console.error('Failed to approve business:', err);
-      alert('Error approving business');
+      notify('Error approving business');
     }
   };
 
   const handleReject = async () => {
     if (!selectedBusiness || !rejectionReason.trim()) {
-      alert('Please provide a rejection reason');
+      notify('Please provide a rejection reason');
       return;
     }
 
@@ -176,11 +177,11 @@ export default function AdminDashboard() {
         setSelectedBusiness(null);
         fetchBusinesses(token);
       } else {
-        alert('Failed to reject: ' + data.message);
+        notify('Failed to reject: ' + data.message);
       }
     } catch (err) {
       console.error('Failed to reject business:', err);
-      alert('Error rejecting business');
+      notify('Error rejecting business');
     }
   };
 

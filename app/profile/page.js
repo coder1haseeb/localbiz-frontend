@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../lib/notify';
 import { clearSession } from '../../lib/session.js';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -60,8 +61,8 @@ export default function ProfilePage() {
     try {
       const res = await authFetch('/customer/profile', { method: 'PUT', body: JSON.stringify(form) });
       const data = await res.json();
-      if (data.success) { setProfile(data.data); showMsg('Profile updated.'); }
-      else alert(data.message || 'Failed to update profile');
+      if (data.success) { setProfile(data.data); showMsg('Profile updated.'); notify('Profile updated.', 'success'); }
+      else notify(data.message || 'Failed to update profile');
     } finally { setSaving(false); }
   };
 
@@ -71,8 +72,8 @@ export default function ProfilePage() {
     try {
       const res = await authFetch('/customer/change-password', { method: 'PUT', body: JSON.stringify(pwForm) });
       const data = await res.json();
-      if (data.success) { showMsg('Password changed.'); setPwForm({ currentPassword: '', newPassword: '' }); }
-      else alert(data.message || 'Failed to change password');
+      if (data.success) { showMsg('Password changed.'); notify('Password changed.', 'success'); setPwForm({ currentPassword: '', newPassword: '' }); }
+      else notify(data.message || 'Failed to change password');
     } finally { setSaving(false); }
   };
 
@@ -88,8 +89,8 @@ export default function ProfilePage() {
         setShowAddrForm(false);
         setEditingAddrId(null);
         setAddrForm({ label: '', street: '', city: '', isDefault: false });
-        showMsg('Address saved.');
-      } else alert(data.message || 'Failed to save address');
+        showMsg('Address saved.'); notify('Address saved.', 'success');
+      } else notify(data.message || 'Failed to save address');
     } finally { setSaving(false); }
   };
 

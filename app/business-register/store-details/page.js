@@ -1,4 +1,5 @@
 'use client';
+import { notify } from '../../../lib/notify';
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
@@ -83,16 +84,16 @@ export default function StoreDetailsPage() {
     e.preventDefault();
 
     if (!formData.storeName || !formData.category || !formData.storeCity || !formData.storeAddress || !formData.description) {
-      alert('Please fill in all fields');
+      notify('Please fill in all fields');
       return;
     }
     if (location?.latitude === '' || location?.longitude === '' || !Number.isFinite(Number(location?.latitude)) || !Number.isFinite(Number(location?.longitude)) || location?.latitude == null || location?.longitude == null) {
-      alert('Confirm your store location on the map before continuing.');
+      notify('Confirm your store location on the map before continuing.');
       return;
     }
 
     if (!ownerData) {
-      alert('Owner data not found. Please start from the beginning.');
+      notify('Owner data not found. Please start from the beginning.');
       return;
     }
     if (categoriesLoading || categoriesError || !categories.some(cat => cat._id === formData.category)) {
@@ -131,17 +132,17 @@ export default function StoreDetailsPage() {
 
       if (response.ok && data.success) {
         setOwnerData(null);
-        alert('Business registered successfully! Awaiting admin approval.');
+        notify('Business registered successfully! Awaiting admin approval.');
         router.push('/login');
       } else if (data.errors && data.errors.length > 0) {
         const messages = data.errors.map(e => `${e.field}: ${e.message}`).join('\n');
-        alert(`Validation errors:\n${messages}`);
+        notify(`Validation errors:\n${messages}`);
       } else {
-        alert(data.message || 'Registration failed. Please try again.');
+        notify(data.message || 'Registration failed. Please try again.');
       }
     } catch (error) {
       console.error('Registration error:', error);
-      alert('An error occurred. Please try again.');
+      notify('An error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
