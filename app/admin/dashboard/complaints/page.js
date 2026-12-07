@@ -7,10 +7,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-const STATUSES = ['open', 'in_review', 'resolved', 'dismissed'];
+const STATUSES = ['open', 'in_review', 'resolved', 'rejected', 'dismissed'];
 const STATUS_STYLE = {
   open: 'bg-amber-100 text-amber-800', in_review: 'bg-blue-100 text-blue-800',
-  resolved: 'bg-green-100 text-green-800', dismissed: 'bg-slate-200 text-slate-700',
+  resolved: 'bg-green-100 text-green-800', rejected: 'bg-red-100 text-red-700', dismissed: 'bg-slate-200 text-slate-700',
 };
 const label = s => String(s).replace(/_/g, ' ');
 
@@ -106,7 +106,11 @@ export default function AdminComplaintsPage() {
             : <div className="space-y-4">{complaints.map(c => <article key={c._id} className="bg-white border border-slate-200 rounded-xl p-5">
               <div className="flex justify-between gap-4 items-center">
                 <div><strong>{c.complaintId}</strong> <span className="text-slate-500 text-sm">· {new Date(c.createdAt).toLocaleString('en-PK')}</span></div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${STATUS_STYLE[c.status]}`}>{label(c.status)}</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {c.businessContacted && <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Business contacted</span>}
+                  {c.storeSuspendedByComplaint && <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Store suspended</span>}
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${STATUS_STYLE[c.status]}`}>{label(c.status)}</span>
+                </div>
               </div>
               <p className="mt-2 font-medium">{c.subject}</p>
               <p className="text-sm text-slate-500">
@@ -116,7 +120,10 @@ export default function AdminComplaintsPage() {
               <p className="mt-2 text-sm whitespace-pre-wrap">{c.description}</p>
               <ComplaintImages endpoint={`/api/v1/admin/complaints/${c._id}/images`} count={c.imageCount} />
               {c.adminNote && <p className="mt-3 text-sm bg-[#f7f5ef] rounded-lg p-3"><strong>Note:</strong> {c.adminNote}</p>}
-              <button onClick={() => open(c)} className="mt-3 text-sm font-semibold text-red-600">Review</button>
+              <div className="mt-3 flex items-center gap-4">
+                <Link href={`/admin/dashboard/complaints/${c._id}`} className="text-sm font-semibold text-[#31543d] underline">View details &amp; investigate</Link>
+                <button onClick={() => open(c)} className="text-sm font-semibold text-red-600">Quick review</button>
+              </div>
             </article>)}</div>}
         </main>
       </div>

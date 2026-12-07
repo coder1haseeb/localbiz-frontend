@@ -12,8 +12,11 @@ const STATUS_STYLES = {
   processing: 'bg-indigo-100 text-indigo-700',
   ready: 'bg-purple-100 text-purple-700',
   delivered: 'bg-emerald-100 text-emerald-700',
+  return_requested: 'bg-orange-100 text-orange-700',
+  returned: 'bg-slate-200 text-slate-700',
   cancelled: 'bg-red-100 text-red-600',
 };
+const formatStatus = s => (s ? s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '');
 
 export default function OrderDetailPage() {
   const { id } = useParams();
@@ -164,6 +167,7 @@ export default function OrderDetailPage() {
         setReturnModal(null);
         setReturnReason('');
         setReturnDesc('');
+        fetchOrder();
       } else {
         notify(data.message || 'Failed to submit return');
       }
@@ -205,7 +209,7 @@ export default function OrderDetailPage() {
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-3xl font-bold text-[#253027]">{order.orderId}</h1>
             <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${STATUS_STYLES[order.status] || 'bg-slate-100 text-slate-600'}`}>
-              Order: {order.status?.charAt(0).toUpperCase() + order.status?.slice(1)}
+              Order: {formatStatus(order.status)}
             </span>
           </div>
           <p className="text-slate-500 mb-6">Placed on {new Date(order.createdAt).toLocaleString()}</p>
@@ -235,7 +239,9 @@ export default function OrderDetailPage() {
           <div className="glass-card rounded-2xl p-6 mb-6">
             <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wide mb-4">Items</h3>
             <div className="space-y-4">
-              {order.items?.map((item, idx) => (
+              {order.items?.map((item, idx) => {
+                const itemReturn = order.returns?.find(r => String(r.productId) === String(item.product?._id || item.product) && r.status !== 'rejected');
+                return (
                 <div key={idx} className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100 last:border-0 last:pb-0">
                   <div className="flex items-center gap-4">
                     <div className="w-14 h-14 rounded-xl bg-slate-100 overflow-hidden shrink-0">
@@ -253,7 +259,11 @@ export default function OrderDetailPage() {
                   <div className="flex items-center gap-3">
                     <span className="font-bold text-[#31543d] text-sm">Rs. {((item.price ?? item.product?.price ?? 0) * item.quantity).toLocaleString()}</span>
                     {order.status === 'delivered' && <Link href={`/product/${item.product?._id || item.product}#reviews-product`} className="text-xs font-semibold text-[#31543d] hover:underline">Rate product</Link>}
-                    {order.status === 'delivered' && (
+                    {itemReturn ? (
+                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">
+                        Return: {formatStatus(itemReturn.status)}
+                      </span>
+                    ) : ['delivered', 'return_requested'].includes(order.status) && (
                       <button
                         onClick={() => setReturnModal(item)}
                         className="text-xs font-semibold text-red-500 hover:underline"
@@ -263,7 +273,8 @@ export default function OrderDetailPage() {
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 

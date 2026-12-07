@@ -45,7 +45,7 @@ export default function SiteNavbar() {
     || pathname === '/profile' || pathname.startsWith('/dashboard') || pathname.startsWith('/admin/dashboard');
   const conditionalSidebar = pathname.startsWith('/product/');
   const customerArea = pathname === '/home' || pathname === '/cart' || pathname === '/checkout' || pathname === '/notifications'
-    || pathname === '/orders' || pathname.startsWith('/orders/') || pathname === '/returns' || pathname === '/complaints' || pathname === '/profile'
+    || pathname === '/orders' || pathname.startsWith('/orders/') || pathname === '/returns' || pathname === '/complaints' || pathname.startsWith('/complaints/') || pathname === '/profile'
     || pathname === '/stores' || pathname === '/browse' || pathname === '/nearby' || pathname === '/recommendations' || pathname.startsWith('/product/') || pathname.startsWith('/store/');
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function SiteNavbar() {
       <Link href="/home" className="flex items-center gap-3 px-3 py-6 mb-4 text-lg font-bold text-[#253027]">LocalBiz <span className="text-xs font-normal text-slate-500">Marketplace</span></Link>
       <nav aria-label="Customer navigation" className="flex-1 space-y-1">
         {links.map(([href, icon, label]) => {
-          const active = pathname === href || (href === '/orders' && pathname.startsWith('/orders/')) || (href === '/browse' && (pathname.startsWith('/product/') || pathname.startsWith('/store/')));
+          const active = pathname === href || (href === '/orders' && pathname.startsWith('/orders/')) || (href === '/complaints' && pathname.startsWith('/complaints/')) || (href === '/browse' && (pathname.startsWith('/product/') || pathname.startsWith('/store/')));
           return <Link key={href} href={href} onClick={href === '/browse' ? () => window.dispatchEvent(new Event('localbiz:clearBrowse')) : undefined}
             className={`flex items-center gap-3 px-4 py-3 rounded-lg ${active ? 'bg-white text-[#31543d] font-semibold' : 'text-slate-500 hover:bg-white'}`}>
             <span className="material-symbols-outlined" aria-hidden="true">{icon}</span><span>{label}</span>

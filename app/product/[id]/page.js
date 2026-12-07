@@ -16,14 +16,24 @@ export default function ProductDetail() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
+  const [quantityInput, setQuantityInput] = useState('1');
   const setCartMsg = notify;
   const [cartLoading, setCartLoading] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [similarProducts, setSimilarProducts] = useState([]);
   const [isGuest, setIsGuest] = useState(true);
+  const maxQty = Math.max(1, product?.stockQty || 99);
+
+  const updateQuantity = next => {
+    const clamped = Math.min(maxQty, Math.max(1, Number(next) || 1));
+    setQuantity(clamped);
+    setQuantityInput(String(clamped));
+  };
 
   useEffect(() => {
     if (!id) return;
+    setQuantity(1);
+    setQuantityInput('1');
     setIsGuest(getSession()?.user?.role !== 'customer');
     setSimilarProducts([]);
     fetch(`/api/v1/products/${id}`)
@@ -51,6 +61,10 @@ export default function ProductDetail() {
   }, [id]);
 
   const handleAddToCart = async () => {
+    const finalQty = Math.min(maxQty, Math.max(1, parseInt(quantityInput, 10) || 1));
+    setQuantity(finalQty);
+    setQuantityInput(String(finalQty));
+
     const session = getSession();
     if (session && session.user.role !== 'customer') {
       setCartMsg('Please sign in with a customer account to add products.');
@@ -59,7 +73,7 @@ export default function ProductDetail() {
     if (!session) {
       setCartLoading(true);
       try {
-        if (await addGuestItem(id, quantity)) setCartMsg('Added to your cart!');
+        if (await addGuestItem(id, finalQty)) setCartMsg('Added to your cart!');
       } catch (error) { setCartMsg(error.message || 'Could not add this product to your cart.'); }
       finally { setCartLoading(false); }
       return; 
@@ -68,13 +82,13 @@ export default function ProductDetail() {
 
     setCartLoading(true);
     setCartMsg('');
-    console.log('Adding to cart:', { productId: id, quantity });
+    console.log('Adding to cart:', { productId: id, quantity: finalQty });
 
     try {
       const res = await fetch(`/api/v1/cart`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ productId: id, quantity }),
+        body: JSON.stringify({ productId: id, quantity: finalQty }),
       });
       const data = await res.json();
       console.log('Cart response:', res.status, data);
@@ -295,15 +309,44 @@ export default function ProductDetail() {
                   <h3 className="text-sm font-bold text-[#253027] uppercase tracking-wider mb-3">Quantity</h3>
                   <div className="inline-flex items-center bg-slate-100 rounded-xl p-1 gap-2">
                     <button
-                      onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                      className="w-10 h-10 flex items-center justify-center rounded-lg bg-white text-[#253027] hover:bg-slate-50 transition-colors"
+                      type="button"
+                      aria-label="Decrease quantity"
+                      onClick={() => updateQuantity(quantity - 1)}
+                      disabled={product.stockQty === 0 || quantity <= 1}
+                      className="w-10 h-10 flex items-center justify-center rounded-lg bg-white text-[#253027] hover:bg-slate-50 transition-colors disabled:opacity-50"
                     >
                       <span className="material-symbols-outlined">remove</span>
                     </button>
-                    <span className="px-6 font-bold text-[#253027] text-lg">{String(quantity).padStart(2, '0')}</span>
-                    <button
-                      onClick={() => setQuantity(q => Math.min(product.stockQty || 99, q + 1))}
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      aria-label="Quantity"
+                      value={quantityInput}
                       disabled={product.stockQty === 0}
+                      onChange={e => {
+                        const digits = e.target.value.replace(/\D/g, '');
+                        if (!digits) {
+                          setQuantityInput('');
+                          return;
+                        }
+                        const parsed = parseInt(digits, 10);
+                        const clamped = Math.min(maxQty, parsed);
+                        setQuantityInput(String(clamped));
+                        if (clamped >= 1) setQuantity(clamped);
+                      }}
+                      onBlur={() => updateQuantity(parseInt(quantityInput, 10) || 1)}
+                      onKeyDown={e => {
+                        if (e.key === 'ArrowUp') { e.preventDefault(); updateQuantity(quantity + 1); }
+                        else if (e.key === 'ArrowDown') { e.preventDefault(); updateQuantity(quantity - 1); }
+                      }}
+                      className="w-16 text-center bg-white rounded-lg py-1.5 font-bold text-[#253027] text-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#31543d] disabled:opacity-50"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      onClick={() => updateQuantity(quantity + 1)}
+                      disabled={product.stockQty === 0 || quantity >= maxQty}
                       className="w-10 h-10 flex items-center justify-center rounded-lg bg-white text-[#253027] hover:bg-slate-50 transition-colors disabled:opacity-50"
                     >
                       <span className="material-symbols-outlined">add</span>

@@ -15,7 +15,7 @@ const CATEGORIES = [
 ];
 const STATUS_STYLE = {
   open: 'bg-amber-100 text-amber-800', in_review: 'bg-blue-100 text-blue-800',
-  resolved: 'bg-green-100 text-green-800', dismissed: 'bg-slate-200 text-slate-700',
+  resolved: 'bg-green-100 text-green-800', rejected: 'bg-red-100 text-red-700', dismissed: 'bg-slate-200 text-slate-700',
 };
 const MAX_IMAGES = 3;
 const label = s => String(s).replace(/_/g, ' ');
@@ -156,6 +156,9 @@ function ComplaintsContent() {
         <p className="mt-2 text-sm whitespace-pre-wrap">{c.description}</p>
         <ComplaintImages endpoint={`/api/v1/complaints/${c._id}/images`} count={c.imageCount} />
         {c.adminNote && <p className="mt-3 text-sm bg-[#f7f5ef] rounded-lg p-3"><strong>Admin response:</strong> {c.adminNote}</p>}
+        <div className="mt-3">
+          <Link href={`/complaints/${c._id}`} className="text-sm font-semibold text-[#31543d] underline">View details</Link>
+        </div>
       </article>)}</div>
     </div>
   </main>;

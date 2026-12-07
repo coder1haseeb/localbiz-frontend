@@ -12,11 +12,14 @@ const STATUS_STYLES = {
   processing: 'bg-indigo-100 text-indigo-700',
   ready: 'bg-purple-100 text-purple-700',
   delivered: 'bg-emerald-100 text-emerald-700',
+  return_requested: 'bg-orange-100 text-orange-700',
+  returned: 'bg-slate-200 text-slate-700',
   cancelled: 'bg-red-100 text-red-600',
 };
 
 const NEXT_STATUSES = ['confirmed', 'processing', 'ready', 'delivered', 'cancelled'];
-const STATUS_TABS = ['all', 'pending', 'confirmed', 'processing', 'ready', 'delivered', 'cancelled'];
+const STATUS_TABS = ['all', 'pending', 'confirmed', 'processing', 'ready', 'delivered', 'return_requested', 'returned', 'cancelled'];
+const formatStatus = s => (s ? s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '');
 
 export default function BusinessOrdersPage() {
   const router = useRouter();
@@ -119,6 +122,7 @@ export default function BusinessOrdersPage() {
             <div className="flex items-center gap-3 px-4 py-3 bg-white text-[#31543d] shadow-sm rounded-lg font-semibold"><span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>shopping_bag</span><span>Orders</span></div>
             <Link href="/dashboard/inventory" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg"><span className="material-symbols-outlined">warehouse</span><span>Inventory</span></Link>
             <Link href="/dashboard/returns" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg"><span className="material-symbols-outlined">assignment_return</span><span>Returns</span></Link>
+            <Link href="/dashboard/complaints" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg"><span className="material-symbols-outlined">report</span><span>Complaints</span></Link>
             <Link href="/dashboard/analytics" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg"><span className="material-symbols-outlined">bar_chart</span><span>Analytics</span></Link>
             <Link href="/dashboard/profile" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg"><span className="material-symbols-outlined">storefront</span><span>Store Profile</span></Link>
             <Link href="/notifications" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] rounded-lg"><span className="material-symbols-outlined">notifications</span><span>Notifications</span></Link>
@@ -135,7 +139,7 @@ export default function BusinessOrdersPage() {
           <div className="flex gap-2 overflow-x-auto mb-6 pb-1">
             {STATUS_TABS.map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${activeTab === tab ? 'bg-[#31543d] text-white' : 'bg-white text-slate-600 hover:bg-slate-100'}`}>
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {formatStatus(tab)}
               </button>
             ))}
           </div>
@@ -161,7 +165,7 @@ export default function BusinessOrdersPage() {
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="font-bold text-[#31543d]">Rs. {order.totalAmount?.toLocaleString()}</span>
-                      <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${STATUS_STYLES[order.status] || 'bg-slate-100 text-slate-600'}`}>{order.status}</span>
+                      <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${STATUS_STYLES[order.status] || 'bg-slate-100 text-slate-600'}`}>{formatStatus(order.status)}</span>
                       <span className="material-symbols-outlined text-slate-400">{expanded === order._id ? 'expand_less' : 'expand_more'}</span>
                     </div>
                   </div>
@@ -188,7 +192,7 @@ export default function BusinessOrdersPage() {
                         </>}
                       </div>}
 
-                      {order.status !== 'delivered' && order.status !== 'cancelled' && (
+                      {!['delivered', 'cancelled', 'return_requested', 'returned'].includes(order.status) && (
                         <div className="flex items-center gap-2 pt-2">
                           <span className="text-xs font-semibold text-slate-500">Update status:</span>
                           {NEXT_STATUSES.map(s => (

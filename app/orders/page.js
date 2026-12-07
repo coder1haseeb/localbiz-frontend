@@ -10,10 +10,13 @@ const STATUS_STYLES = {
   processing: 'bg-indigo-100 text-indigo-700',
   ready: 'bg-purple-100 text-purple-700',
   delivered: 'bg-emerald-100 text-emerald-700',
+  return_requested: 'bg-orange-100 text-orange-700',
+  returned: 'bg-slate-200 text-slate-700',
   cancelled: 'bg-red-100 text-red-600',
 };
 
-const STATUS_TABS = ['all', 'pending', 'confirmed', 'processing', 'ready', 'delivered', 'cancelled'];
+const STATUS_TABS = ['all', 'pending', 'confirmed', 'processing', 'ready', 'delivered', 'return_requested', 'returned', 'cancelled'];
+const formatStatus = s => (s ? s.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '');
 
 export default function OrdersPage() {
   const router = useRouter();
@@ -78,7 +81,7 @@ export default function OrdersPage() {
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${activeTab === tab ? 'bg-[#31543d] text-white' : 'bg-white text-slate-600 hover:bg-slate-100'}`}
               >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                {formatStatus(tab)}
               </button>
             ))}
           </div>
@@ -120,7 +123,7 @@ export default function OrdersPage() {
                   <div className="flex items-center gap-6">
                     <span className="font-bold text-[#31543d]">Rs. {order.totalAmount?.toLocaleString()}</span>
                     <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${STATUS_STYLES[order.status] || 'bg-slate-100 text-slate-600'}`}>
-                      Order: {order.status?.charAt(0).toUpperCase() + order.status?.slice(1)}
+                      Order: {formatStatus(order.status)}
                     </span>
                     <span className="material-symbols-outlined text-slate-400">chevron_right</span>
                   </div>

@@ -131,6 +131,10 @@ export default function DashboardPage() {
               <span className="material-symbols-outlined">assignment_return</span>
               <span>Returns</span>
             </Link>
+            <Link href="/dashboard/complaints" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] hover:translate-x-1 transition-all duration-300 rounded-lg cursor-pointer">
+              <span className="material-symbols-outlined">report</span>
+              <span>Complaints</span>
+            </Link>
             <Link href="/dashboard/analytics" className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#eceef0] hover:translate-x-1 transition-all duration-300 rounded-lg cursor-pointer">
               <span className="material-symbols-outlined">bar_chart</span>
               <span>Analytics</span>
