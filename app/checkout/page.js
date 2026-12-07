@@ -36,6 +36,7 @@ export default function CheckoutPage() {
   const [manualCity, setManualCity] = useState('');
   const [useManual, setUseManual] = useState(false);
   const [contact, setContact] = useState({ fullName: '', email: '', phone: '' });
+  const [notes, setNotes] = useState('');
   const [addressLabel, setAddressLabel] = useState('Home');
   const [savingAddress, setSavingAddress] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('cod');
@@ -176,7 +177,7 @@ export default function CheckoutPage() {
       const res = await fetch(`/api/v1/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ deliveryAddress, paymentMethod, contact, businessId: cart.businessId }),
+        body: JSON.stringify({ deliveryAddress, paymentMethod, contact, businessId: cart.businessId, notes: notes.trim() }),
       });
       const data = await readApiResponse(res);
 
@@ -352,6 +353,12 @@ export default function CheckoutPage() {
                   <Link href="/profile#addresses" className="inline-block mt-3 text-xs font-semibold text-[#31543d] underline">Manage saved addresses in settings</Link>
                 </div>
 
+                <div className="glass-card rounded-2xl p-6">
+                  <label htmlFor="order-notes" className="block text-lg font-bold text-[#253027]">Order notes <span className="text-sm font-normal text-slate-500">(optional)</span></label>
+                  <p id="order-notes-help" className="mt-2 text-sm text-slate-500">Add delivery instructions or a request for this store.</p>
+                  <textarea id="order-notes" aria-describedby="order-notes-help order-notes-count" value={notes} onChange={event => setNotes(event.target.value)} maxLength={1000} rows={4} placeholder="For example: Please call when you arrive." className="mt-3 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm" />
+                  <p id="order-notes-count" className="mt-1 text-right text-xs text-slate-500">{notes.length}/1000</p>
+                </div>
                 {/* Payment Method */}
                 <div className="glass-card rounded-2xl p-6">
                   <h3 className="text-lg font-bold text-[#253027] mb-4 flex items-center gap-2">

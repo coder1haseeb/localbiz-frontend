@@ -171,6 +171,7 @@ export default function BusinessOrdersPage() {
                       <p className="text-xs text-slate-500">{order.customer?.email} · {order.customer?.phone}</p>
                       {order.contact?.fullName && <p className="text-xs text-slate-600">Delivery contact: {order.contact.fullName} · {order.contact.phone} · {order.contact.email}</p>}
                       <p className="text-xs text-slate-500">Delivery: {order.deliveryAddress?.street}, {order.deliveryAddress?.city}</p>
+                      {order.notes && <div className="rounded-lg border border-slate-200 bg-white p-3"><p className="text-sm font-bold text-[#253027]">Customer notes</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-600">{order.notes}</p></div>}
                       <p className="text-xs text-slate-500">Payment: {order.paymentMethod?.replace('_', ' ')} · {order.paymentStatus}</p>
                       {order.paymentMethod === 'bank_transfer' && <div className="space-y-3 rounded-xl bg-white border border-slate-200 p-4">
                         <p className="text-sm font-semibold">Payment proof: {order.proofStatus || 'none'}</p>

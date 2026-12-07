@@ -227,6 +227,7 @@ export default function OrderDetailPage() {
               {order.contact?.email && <p className="text-sm text-slate-500">{order.contact.email}</p>}
               <p className="text-sm text-[#253027]">{order.deliveryAddress?.street}</p>
               <p className="text-sm text-slate-500">{order.deliveryAddress?.city}</p>
+              {order.notes && <div className="mt-4 border-t border-slate-200 pt-3"><h3 className="text-sm font-bold text-[#253027]">Order notes</h3><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-600">{order.notes}</p></div>}
             </div>
           </div>
 
