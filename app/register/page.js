@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useState } from 'react';
@@ -222,10 +223,9 @@ export default function RegisterPage() {
                       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-outline group-focus-within:text-primary transition-colors">
                         <span className="material-symbols-outlined">lock</span>
                       </div>
-                      <input
+                      <PasswordInput
                         id="password"
                         name="password"
-                        type="password"
                         placeholder="••••••••"
                         value={formData.password}
                         onChange={handleChange}
@@ -243,10 +243,9 @@ export default function RegisterPage() {
                       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-outline group-focus-within:text-primary transition-colors">
                         <span className="material-symbols-outlined">security</span>
                       </div>
-                      <input
+                      <PasswordInput
                         id="confirmPassword"
                         name="confirmPassword"
-                        type="password"
                         placeholder="••••••••"
                         value={formData.confirmPassword}
                         onChange={handleChange}

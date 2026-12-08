@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 import { notify } from '../../lib/notify';
 import { clearSession } from '../../lib/session.js';
 
@@ -230,11 +231,11 @@ export default function ProfilePage() {
             <form onSubmit={handleChangePassword} className="glass-card rounded-2xl p-6 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Current Password</label>
-                <input type="password" required className="p-input" value={pwForm.currentPassword} onChange={e => setPwForm(f => ({ ...f, currentPassword: e.target.value }))} />
+                <PasswordInput required className="p-input" value={pwForm.currentPassword} onChange={e => setPwForm(f => ({ ...f, currentPassword: e.target.value }))} />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">New Password</label>
-                <input type="password" required minLength={6} className="p-input" value={pwForm.newPassword} onChange={e => setPwForm(f => ({ ...f, newPassword: e.target.value }))} />
+                <PasswordInput required minLength={6} className="p-input" value={pwForm.newPassword} onChange={e => setPwForm(f => ({ ...f, newPassword: e.target.value }))} />
               </div>
               <button disabled={saving} className="px-6 py-2.5 bg-[#31543d] text-white font-semibold rounded-xl disabled:opacity-50">{saving ? 'Saving...' : 'Change Password'}</button>
             </form>

@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useState, useEffect } from 'react';
@@ -162,8 +163,7 @@ export default function ResetPasswordForm({ email }) {
 
             {/* New Password Input */}
             <div className="floating-label-group">
-              <input
-                type="password"
+              <PasswordInput
                 id="newPassword"
                 name="newPassword"
                 placeholder=" "
@@ -182,8 +182,7 @@ export default function ResetPasswordForm({ email }) {
 
             {/* Confirm Password Input */}
             <div className="floating-label-group">
-              <input
-                type="password"
+              <PasswordInput
                 id="confirmPassword"
                 name="confirmPassword"
                 placeholder=" "

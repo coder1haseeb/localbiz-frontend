@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -50,10 +51,10 @@ export default function AdminPasswordReset({ record, kind }) {
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
           <p className="text-sm">{store ? `This changes the owner’s login password for ${record.storeName} and all their stores.` : `Set a new login password for ${record.fullName}.`}</p>
           <label className="block text-sm font-semibold">New password
-            <input autoFocus required type="password" autoComplete="new-password" minLength={6} maxLength={72} value={password} onChange={event => setPassword(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2" />
+            <PasswordInput autoFocus required autoComplete="new-password" minLength={6} maxLength={72} value={password} onChange={event => setPassword(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2" />
           </label>
           <label className="block text-sm font-semibold">Confirm new password
-            <input required type="password" autoComplete="new-password" minLength={6} maxLength={72} value={confirm} onChange={event => setConfirm(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2" />
+            <PasswordInput required autoComplete="new-password" minLength={6} maxLength={72} value={confirm} onChange={event => setConfirm(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2" />
           </label>
           <p className="text-xs text-slate-600">Use 6–72 characters. The new password takes effect immediately.</p>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

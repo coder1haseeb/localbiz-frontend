@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 import { useToastMessage } from '../../lib/useToastMessage';
 
 import { useState, useEffect } from 'react';
@@ -141,8 +142,7 @@ export default function LoginPage() {
             </div>
 
             <div className="floating-label-group">
-              <input
-                type="password"
+              <PasswordInput
                 id="password"
                 placeholder=" "
                 value={password}

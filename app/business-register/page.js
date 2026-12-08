@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 import { notify } from '../../lib/notify';
 
 import Link from 'next/link';
@@ -147,10 +148,9 @@ export default function BusinessOwnerRegisterPage() {
                   <label className="block text-sm font-semibold text-on-surface-variant mb-2 ml-1 font-label">Password</label>
                   <div className="relative">
                     <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">lock</span>
-                    <input 
+                    <PasswordInput
                       className="w-full pl-12 pr-4 py-4 bg-surface-container-lowest rounded-xl border border-outline-variant/30 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none font-body text-on-surface placeholder:text-outline/50" 
-                      placeholder="Enter a strong password" 
-                      type="password"
+                      placeholder="Enter a strong password"
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}

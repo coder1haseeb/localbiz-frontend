@@ -1,4 +1,5 @@
 'use client';
+import PasswordInput from '@/components/PasswordInput';
 import { useToastMessage } from '../../../lib/useToastMessage';
 
 import { useState, useEffect } from 'react';
@@ -123,8 +124,7 @@ export default function AdminLoginPage() {
               <label htmlFor="password" className="block text-sm font-semibold text-[#253027]">
                 Password
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 id="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

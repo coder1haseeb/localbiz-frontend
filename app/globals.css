@@ -68,6 +68,11 @@ input:focus,textarea:focus,select:focus { border-color: var(--brand) !important;
 .floating-label-group { position: relative; }
 .floating-label-group label { position: absolute; top: 1rem; left: 1rem; pointer-events: none; transition: all .2s ease; }
 .floating-label-group input:focus ~ label,.floating-label-group input:not(:placeholder-shown) ~ label { top: -.5rem; left: .75rem; padding: 0 .25rem; background: #fffefa; color: var(--brand); font-size: .75rem; }
+.floating-label-group:has(.password-input-wrap input:focus) > label,
+.floating-label-group:has(.password-input-wrap input:not(:placeholder-shown)) > label { top: -.5rem; left: .75rem; padding: 0 .25rem; background: #fffefa; color: var(--brand); font-size: .75rem; }
+.relative:has(> .password-input-wrap) > .absolute { z-index: 1; }
+.password-input-wrap input::-ms-reveal,
+.password-input-wrap input::-ms-clear { display: none; }
 .floating-label-group input,.floating-label-group textarea { border-radius: 4px; }
 
 .marketplace-shell { background: var(--background); }
