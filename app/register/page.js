@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
 import Spinner from '../../components/Spinner';
+import PakistanCityInput from '../../components/PakistanCityInput';
 import signupImage from './../../assets/signup-image.png';
 
 export default function RegisterPage() {
@@ -265,21 +266,14 @@ export default function RegisterPage() {
                     <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-outline group-focus-within:text-primary transition-colors">
                       <span className="material-symbols-outlined">map</span>
                     </div>
-                    <select
+                    <PakistanCityInput
                       id="city"
                       name="city"
                       value={formData.city}
                       onChange={handleChange}
                       className="block w-full pl-12 pr-10 py-4 bg-surface-container-low border-transparent focus:border-primary focus:bg-white focus:ring-0 rounded-2xl text-on-surface appearance-none transition-all duration-300"
                       required
-                    >
-                      <option value="">Select your location</option>
-                      <option value="karachi">Karachi</option>
-                      <option value="lahore">Lahore</option>
-                      <option value="islamabad">Islamabad</option>
-                      <option value="faisalabad">Faisalabad</option>
-                      <option value="multan">Multan</option>
-                    </select>
+                    />
                     <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-outline">
                       <span className="material-symbols-outlined">expand_more</span>
                     </div>

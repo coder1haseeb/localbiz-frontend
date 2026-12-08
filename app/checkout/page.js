@@ -188,7 +188,7 @@ export default function CheckoutPage() {
       }
 
       orderPlaced = true;
-      notify('Order placed successfully.', 'success');
+      if (paymentMethod !== 'safepay') notify('Order placed successfully.', 'success');
 
       const orders = data.data.orders || [];
       const firstOrder = orders[0];
