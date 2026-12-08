@@ -62,9 +62,6 @@ export default function PakistanCityInput({ id, value, onChange, ...props }) {
         {!matches.length && <li className="px-4 py-2 text-sm text-on-surface-variant">No matching city. You can enter your city manually.</li>}
       </ul>}
       </div>
-      <small className="block mt-1 text-xs text-on-surface-variant">
-        City data: <a href="https://github.com/dr5hn/countries-states-cities-database" target="_blank" rel="noreferrer" className="underline">Countries States Cities Database</a> (ODbL).
-      </small>
     </>
   );
 }
