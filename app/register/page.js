@@ -263,7 +263,7 @@ export default function RegisterPage() {
                     City / Area
                   </label>
                   <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-outline group-focus-within:text-primary transition-colors">
+                    <div className="absolute top-4 left-0 pl-4 flex items-center pointer-events-none text-outline group-focus-within:text-primary transition-colors z-10">
                       <span className="material-symbols-outlined">map</span>
                     </div>
                     <PakistanCityInput
@@ -274,9 +274,6 @@ export default function RegisterPage() {
                       className="block w-full pl-12 pr-10 py-4 bg-surface-container-low border-transparent focus:border-primary focus:bg-white focus:ring-0 rounded-2xl text-on-surface appearance-none transition-all duration-300"
                       required
                     />
-                    <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-outline">
-                      <span className="material-symbols-outlined">expand_more</span>
-                    </div>
                   </div>
                 </div>
 
